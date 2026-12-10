@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f6f2">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Retail Price Ledger — Offline Store Checklist</title>
+  <style>
+/* ==========================================================================
+   RPT-PE01 Price Ledger — Achromatic Ledger + Mobile-Native + Print Checklist
+   ========================================================================== */
+
+:root {
+  /* Warm paper/ledger ground, flat hairline surfaces, colour on data only */
+  --ground: #f7f6f2;
+  --surface: #ffffff;
+  --surface-muted: #f1efe9;
+  --surface-hover: #f5f4ef;
+  --hairline: #e2dfd7;
+  --hairline-strong: #cbc6ba;
+
+  --ink: #161614;
+  --ink-secondary: #53524c;
+  --ink-tertiary: #78766e;
+
+  /* Data polarity: colour strictly on price deltas & verification signal */
+  --up-ink: #b42318;
+  --up-bg: #fef3f2;
+  --up-border: #fecdca;
+
+  --down-ink: #067647;
+  --down-bg: #ecfdf3;
+  --down-border: #abefc6;
+
+  --same-ink: #53524c;
+  --same-bg: #f2f1ec;
+  --same-border: #e2dfd7;
+
+  --promo-ink: #9a3412;
+  --promo-bg: #fff7ed;
+  --promo-border: #fed7aa;
+
+  --perm-ink: #1e40af;
+  --perm-bg: #eff6ff;
+  --perm-border: #bfdbfe;
+
+  /* Brand signal (subtle, disciplined) */
+  --accent: #161614;
+  --accent-ink: #ffffff;
+  --focus-ring: rgba(22, 22, 20, 0.22);
+
+  /* Motion (Emil Kowalski design engineering curves) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Type */
+  --font-sans: "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  background-color: var(--ground);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--ground);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Browser surfaces (craft floor) */
+::selection {
+  background: #161614;
+  color: #ffffff;
+}
+
+input,
+button {
+  font-family: inherit;
+  caret-color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Interactive controls: zero 300ms delay, no long-press text selection */
+button,
+[role="button"],
+.pill-btn,
+.check-hit {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Subtle custom scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hairline-strong);
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   App Shell & Top Navigation Bar
+   ========================================================================== */
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(247, 246, 242, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hairline);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.app-header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  color: var(--ink);
+}
+
+.brand-copy {
+  min-width: 0;
+}
+
+.brand-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.offline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--down-ink);
+  background: var(--down-bg);
+  border: 1px solid var(--down-border);
+  padding: 1px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.offline-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--down-ink);
+}
+
+.brand-sub {
+  margin: 1px 0 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Buttons (tactile press, hover gated to fine pointers)
+   ========================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 140ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    background: var(--surface-hover);
+    border-color: #a8a397;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #2b2b27;
+    border-color: #2b2b27;
+  }
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink-secondary);
+}
+
+.sample-select {
+  appearance: none;
+  -webkit-appearance: none;
+  min-height: 36px;
+  padding: 0 30px 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline-strong);
+  background-color: var(--surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 16 16' fill='none' stroke='%2353524c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sample-select:hover {
+    background-color: var(--surface-hover);
+    border-color: #a8a397;
+  }
+}
+
+@media (pointer: coarse) {
+  .sample-select {
+    font-size: 16px;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-ghost:hover:not(:disabled) {
+    background: var(--surface-muted);
+    color: var(--ink);
+  }
+}
+
+/* ==========================================================================
+   Main Canvas
+   ========================================================================== */
+
+.app-main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 18px 20px 88px;
+}
+
+/* Unified Intake Strip (File + Store ID) */
+.intake-strip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.intake-pane {
+  padding: 14px 16px;
+}
+
+.intake-pane + .intake-pane {
+  border-left: 1px solid var(--hairline);
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  margin-bottom: 8px;
+}
+
+.dropzone {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border: 1px dashed var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ground);
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 140ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dropzone:hover {
+    border-color: var(--ink);
+    background: var(--surface-muted);
+  }
+}
+
+.dropzone.dragover {
+  border-color: var(--ink);
+  background: var(--surface-muted);
+  border-style: solid;
+}
+
+.dropzone:active {
+  transform: scale(0.99);
+}
+
+.dropzone-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.dropzone-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.dropzone-text {
+  min-width: 0;
+}
+
+.dropzone-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dropzone-sub {
+  margin: 1px 0 0;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Inputs: 16px minimum prevents iOS Safari auto-zoom */
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.3;
+  transition: border-color 140ms ease;
+}
+
+.input::placeholder {
+  color: var(--ink-tertiary);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+.store-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.store-input-wrap svg {
+  position: absolute;
+  left: 11px;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-tertiary);
+  pointer-events: none;
+}
+
+.store-input {
+  padding-left: 34px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.helper-line {
+  margin: 7px 0 0;
+  font-size: 12px;
+  color: var(--ink-tertiary);
+}
+
+/* Diagnostics Banner */
+.warning-box {
+  background: var(--promo-bg);
+  border: 1px solid var(--promo-border);
+  color: var(--promo-ink);
+  border-radius: var(--radius-md);
+  padding: 10px 14px;
+  font-size: 12.5px;
+  margin-bottom: 14px;
+}
+
+/* ==========================================================================
+   Ledger Summary Strip (KPIs are type, not tiles — single finding first)
+   ========================================================================== */
+
+.ledger-summary {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+.summary-headline-row {
+  padding: 14px 16px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.summary-finding {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.summary-sub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+}
+
+.progress-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 190px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 6px;
+  background: var(--surface-muted);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--down-ink);
+  border-radius: 999px;
+  transition: width 220ms var(--ease-out);
+}
+
+.progress-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.metric-cell {
+  padding: 10px 16px;
+  border-right: 1px solid var(--hairline);
+}
+
+.metric-cell:last-child {
+  border-right: none;
+}
+
+.metric-label {
+  font-size: 11.5px;
+  color: var(--ink-tertiary);
+  margin-bottom: 2px;
+}
+
+.metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.metric-up { color: var(--up-ink); }
+.metric-down { color: var(--down-ink); }
+.metric-same { color: var(--ink-secondary); }
+
+/* ==========================================================================
+   Filter & Search Bar (scroll-snap pill rail on mobile)
+   ========================================================================== */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.pill-rail {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.pill-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline-strong);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 140ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill-btn:hover:not(.active) {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+}
+
+.pill-btn:active {
+  transform: scale(0.96);
+}
+
+.pill-btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.pill-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+.toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 220px;
+  max-width: 380px;
+}
+
+.search-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.search-wrap svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 15px;
+  height: 15px;
+  color: var(--ink-tertiary);
+  pointer-events: none;
+}
+
+.search-input {
+  min-height: 36px;
+  padding: 6px 10px 6px 32px;
+}
+
+/* ==========================================================================
+   Event Ledger Sections (Desktop Table + Mobile Shelf-Tag Cards)
+   ========================================================================== */
+
+.event-section {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.event-head {
+  padding: 12px 16px;
+  background: var(--surface-muted);
+  border-bottom: 1px solid var(--hairline);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+}
+
+.event-head-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--hairline-strong);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.event-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.event-head-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.badge svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.badge-perm {
+  background: var(--perm-bg);
+  color: var(--perm-ink);
+  border-color: var(--perm-border);
+}
+
+.badge-promo {
+  background: var(--promo-bg);
+  color: var(--promo-ink);
+  border-color: var(--promo-border);
+}
+
+.badge-up {
+  background: var(--up-bg);
+  color: var(--up-ink);
+  border-color: var(--up-border);
+}
+
+.badge-down {
+  background: var(--down-bg);
+  color: var(--down-ink);
+  border-color: var(--down-border);
+}
+
+.badge-same {
+  background: var(--same-bg);
+  color: var(--same-ink);
+  border-color: var(--same-border);
+}
+
+/* Desktop Table (rules and alignment — no zebra striping, no left bars) */
+.desktop-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.ledger-table th {
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-tertiary);
+  background: var(--surface);
+  border-bottom: 1px solid var(--hairline-strong);
+  padding: 9px 12px;
+  white-space: nowrap;
+}
+
+.ledger-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--hairline);
+  vertical-align: middle;
+}
+
+.ledger-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ledger-table tbody tr:hover {
+    background: var(--surface-hover);
+  }
+}
+
+.ledger-table tbody tr.row-same {
+  color: var(--ink-secondary);
+}
+
+.ledger-table tbody tr.row-checked td {
+  opacity: 0.48;
+}
+
+.ledger-table tbody tr.row-checked .item-desc {
+  text-decoration: line-through;
+}
+
+.col-check {
+  width: 44px;
+  text-align: center;
+}
+
+.col-code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+}
+
+.col-num {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.item-desc {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.row-same .item-desc {
+  font-weight: 500;
+  color: var(--ink-secondary);
+}
+
+.price-old {
+  color: var(--ink-tertiary);
+}
+
+.price-new {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.row-up .price-new {
+  color: var(--up-ink);
+}
+
+.row-down .price-new {
+  color: var(--down-ink);
+}
+
+/* Custom Accessible Checkbox */
+.check-hit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.item-checkbox {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--ink);
+}
+
+.print-box {
+  display: none;
+}
+
+/* ==========================================================================
+   Mobile Shelf-Tag Cards (hidden on desktop, shown < 768px)
+   ========================================================================== */
+
+.mobile-card-list {
+  display: none;
+}
+
+.tag-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px 12px 6px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--surface);
+  transition: background-color 140ms ease, opacity 140ms ease;
+}
+
+.tag-card:last-child {
+  border-bottom: none;
+}
+
+.tag-card.row-checked {
+  opacity: 0.5;
+}
+
+.tag-card.row-checked .tag-desc {
+  text-decoration: line-through;
+}
+
+.tag-check-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+  transition: transform 120ms var(--ease-out);
+}
+
+.tag-check-zone:active {
+  transform: scale(0.92);
+}
+
+.tag-main {
+  min-width: 0;
+}
+
+.tag-desc {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.25;
+  margin-bottom: 4px;
+  word-break: break-word;
+}
+
+.row-same .tag-desc {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.tag-codes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--ink-tertiary);
+}
+
+.tag-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tag-price-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag-old {
+  font-size: 12px;
+  color: var(--ink-tertiary);
+  text-decoration: line-through;
+}
+
+.tag-new {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.row-up .tag-new { color: var(--up-ink); }
+.row-down .tag-new { color: var(--down-ink); }
+
+/* ==========================================================================
+   Empty & Zero-Affected States
+   ========================================================================== */
+
+.state-panel {
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 36px 20px;
+  text-align: center;
+}
+
+.state-panel h2 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+.state-panel p {
+  margin: 0 auto;
+  max-width: 520px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+}
+
+.state-panel-ok {
+  background: var(--down-bg);
+  border-color: var(--down-border);
+}
+
+.state-panel-ok h2 {
+  color: var(--down-ink);
+}
+
+.state-panel-ok p {
+  color: #065f46;
+}
+
+/* ==========================================================================
+   Mobile Sticky Bottom Thumb Bar
+   ========================================================================== */
+
+.mobile-dock {
+  display: none;
+}
+
+/* ==========================================================================
+   Toast Notification (interruptible CSS transition, never scale(0))
+   ========================================================================== */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--ink);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 10px 28px rgba(22, 22, 20, 0.22);
+  transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+
+.toast.visible {
+  transform: translate(-50%, 0) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.toast-action {
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+/* ==========================================================================
+   Responsive Breakpoints (Mobile Floor Experience)
+   ========================================================================== */
+
+@media (max-width: 820px) {
+  .intake-strip {
+    grid-template-columns: 1fr;
+  }
+  .intake-pane + .intake-pane {
+    border-left: none;
+    border-top: 1px solid var(--hairline);
+  }
+  .metric-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .metric-cell {
+    border-bottom: 1px solid var(--hairline);
+  }
+  .metric-cell:nth-child(2n) {
+    border-right: none;
+  }
+  .metric-cell:last-child {
+    grid-column: span 2;
+    border-right: none;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .app-header-inner {
+    padding: 10px 14px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .header-actions .btn-print-desktop {
+    display: none;
+  }
+
+  .app-main {
+    padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .toolbar-right {
+    max-width: none;
+    min-width: 0;
+  }
+
+  /* Switch to tactile Shelf-Tag Cards on phones */
+  .desktop-table-wrap {
+    display: none;
+  }
+
+  .mobile-card-list {
+    display: block;
+  }
+
+  /* Sticky thumb-zone dock */
+  .mobile-dock {
+    display: flex;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .mobile-dock-status {
+    min-width: 0;
+  }
+
+  .mobile-dock-title {
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .mobile-dock-sub {
+    font-size: 11.5px;
+    color: var(--ink-secondary);
+  }
+
+  .toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 28px);
+    max-width: 420px;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==========================================================================
+   Print-Ready Shelf-Tag Checklist (always uses dense operational table)
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: auto;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-size: 11px;
+    min-height: auto;
+  }
+
+  .no-print,
+  .mobile-dock,
+  .mobile-card-list,
+  .toast {
+    display: none !important;
+  }
+
+  .desktop-table-wrap {
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .app-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .print-header {
+    border-bottom: 2px solid #000000;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .print-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .print-header h1 {
+    margin: 0;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .print-store-badge {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 700;
+    border: 2px solid #000000;
+    padding: 3px 10px;
+  }
+
+  .print-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 6px;
+    font-size: 10px;
+  }
+
+  .event-section {
+    border: 1px solid #000000;
+    border-radius: 0;
+    margin-bottom: 12px;
+    page-break-inside: auto;
+  }
+
+  .event-head {
+    background: #f2f2f2 !important;
+    border-bottom: 1px solid #000000;
+    padding: 6px 10px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .event-code {
+    background: #000000 !important;
+    color: #ffffff !important;
+    border-color: #000000;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .ledger-table {
+    font-size: 10.5px;
+  }
+
+  .ledger-table thead {
+    display: table-header-group;
+  }
+
+  .ledger-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .ledger-table th {
+    color: #000000;
+    border-bottom: 1px solid #000000;
+    padding: 5px 7px;
+  }
+
+  .ledger-table td {
+    padding: 5px 7px;
+    border-bottom: 1px solid #cccccc;
+  }
+
+  .ledger-table tbody tr.row-checked td {
+    opacity: 1;
+  }
+
+  .ledger-table tbody tr.row-checked .item-desc {
+    text-decoration: none;
+  }
+
+  .check-hit {
+    width: auto;
+    height: auto;
+  }
+
+  .item-checkbox {
+    display: none;
+  }
+
+  .print-box {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid #000000;
+    vertical-align: middle;
+  }
+
+  .badge {
+    border-color: #000000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-signoff {
+    margin-top: 18px;
+    border-top: 1.5px solid #000000;
+    padding-top: 10px;
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    page-break-inside: avoid;
+  }
+
+  .sign-line {
+    border-top: 1px solid #000000;
+    margin-top: 26px;
+    padding-top: 4px;
+    font-size: 10px;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <!-- Sticky App Header -->
+  <header class="app-header no-print">
+    <div class="app-header-inner">
+      <div class="brand">
+        <!-- Authored RPT-PE01 Price-Tag Ledger Mark -->
+        <svg class="brand-mark" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 7.5A2.5 2.5 0 0 1 7.5 5h9.4a2.5 2.5 0 0 1 1.77.73l8.6 8.6a2.5 2.5 0 0 1 0 3.54l-9.4 9.4a2.5 2.5 0 0 1-3.54 0l-8.6-8.6A2.5 2.5 0 0 1 5 16.9V7.5Z"/>
+          <circle cx="11" cy="11" r="1.5" fill="currentColor" stroke="none"/>
+          <path d="M13.5 18.5l5-5"/>
+        </svg>
+        <div class="brand-copy">
+          <h1 class="brand-title">
+            Retail Price Ledger
+            <span class="offline-tag"><span class="offline-dot"></span>Offline</span>
+          </h1>
+          <p class="brand-sub">ACC Supermarket store filter &amp; shelf-tag checklist</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <select id="sampleSelect" class="sample-select" aria-label="Load demo sample">
+          <option value="">Load Sample…</option>
+          <option value="standard">Quick Sample (29 items)</option>
+          <option value="stress">Stress Test (282 items)</option>
+        </select>
+        <button type="button" id="printBtn" class="btn btn-primary btn-print-desktop" disabled>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 7V3h8v4M6 15H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="12" width="8" height="5" rx="1"/>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- Print-Only Header -->
+    <header class="print-only print-header">
+      <div class="print-header-top">
+        <div>
+          <h1>Shelf-Tag Price Update Checklist </h1>
+          <div id="printMetaRow" class="print-meta-row"></div>
+        </div>
+        <div id="printStoreBadge" class="print-store-badge">STORE —</div>
+      </div>
+    </header>
+
+    <!-- Intake Strip: File Drop + Store ID -->
+    <section class="intake-strip no-print" aria-label="Report input and store filter">
+      <div class="intake-pane">
+        <div class="field-label">
+          <span>Price Event Report File</span>
+          <span>Local only · never uploaded</span>
+        </div>
+        <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Choose RPT-PE01 text file">
+          <div class="dropzone-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10 13V4m0 0L6.5 7.5M10 4l3.5 3.5"/>
+              <path d="M3.5 13.5v1.75A1.75 1.75 0 0 0 5.25 17h9.5a1.75 1.75 0 0 0 1.75-1.75V13.5"/>
+            </svg>
+          </div>
+          <div class="dropzone-text">
+            <p id="dropzoneTitle" class="dropzone-title">Select or drop ERP price-event .txt file(s)</p>
+            <p id="dropzoneSub" class="dropzone-sub">Supports concatenated reports &amp; multi-page events</p>
+          </div>
+          <input id="fileInput" type="file" accept=".txt,.rpt,.prn,.log,text/plain" multiple class="hidden">
+        </div>
+      </div>
+
+      <div class="intake-pane">
+        <label for="storeInput" class="field-label">
+          <span>Store ID</span>
+          <span>Exact match</span>
+        </label>
+        <div class="store-input-wrap">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 8l1.2-4h11.6L17 8M4 8v8a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V8"/>
+            <path d="M8 17v-5h4v5"/>
+          </svg>
+          <input
+            id="storeInput"
+            type="text"
+            inputmode="numeric"
+            enterkeyhint="done"
+            autocapitalize="none"
+            autocorrect="off"
+            autocomplete="off"
+            list="storeList"
+            class="input store-input"
+            placeholder="e.g. 715, 832, 1234"
+          >
+          <datalist id="storeList"></datalist>
+        </div>
+        <p class="helper-line">Saved automatically on this device for daily runs.</p>
+      </div>
+    </section>
+
+    <!-- Parser Diagnostics -->
+    <div id="warningBox" class="warning-box no-print hidden" role="status"></div>
+
+    <!-- Unified Ledger Summary Strip -->
+    <section id="ledgerSummary" class="ledger-summary no-print hidden" aria-label="Store adjustment summary">
+      <div class="summary-headline-row">
+        <div>
+          <h2 id="summaryFinding" class="summary-finding"></h2>
+          <p id="summarySub" class="summary-sub"></p>
+        </div>
+        <div class="progress-inline">
+          <div class="progress-track" aria-hidden="true">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <span id="progressLabel" class="progress-label">0/0 verified</span>
+        </div>
+      </div>
+      <div class="metric-strip">
+        <div class="metric-cell">
+          <div class="metric-label">Events</div>
+          <div id="metricEvents" class="metric-value">0</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Total Items</div>
+          <div id="metricTotal" class="metric-value">0</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Price Increases</div>
+          <div id="metricUp" class="metric-value metric-up">0</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Price Decreases</div>
+          <div id="metricDown" class="metric-value metric-down">0</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Unchanged</div>
+          <div id="metricSame" class="metric-value metric-same">0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Rail & Search -->
+    <section id="toolbar" class="toolbar no-print hidden" aria-label="Filter and search items">
+      <div class="pill-rail" role="group" aria-label="Filter by price change">
+        <button type="button" class="pill-btn active" data-filter="ALL" aria-pressed="true">
+          All <span id="countAll" class="pill-count">0</span>
+        </button>
+        <button type="button" class="pill-btn" data-filter="CHANGED" aria-pressed="false">
+          Changed <span id="countChanged" class="pill-count">0</span>
+        </button>
+        <button type="button" class="pill-btn" data-filter="UP" aria-pressed="false">
+          Up <span id="countUp" class="pill-count">0</span>
+        </button>
+        <button type="button" class="pill-btn" data-filter="DOWN" aria-pressed="false">
+          Down <span id="countDown" class="pill-count">0</span>
+        </button>
+        <button type="button" class="pill-btn" data-filter="SAME" aria-pressed="false">
+          Same <span id="countSame" class="pill-count">0</span>
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="search-wrap">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="9" cy="9" r="5.5"/>
+            <path d="M13.5 13.5L17 17"/>
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            enterkeyhint="search"
+            autocapitalize="none"
+            autocorrect="off"
+            class="input search-input"
+            placeholder="Search SKU, item, UPC..."
+          >
+        </div>
+        <button type="button" id="resetChecksBtn" class="btn btn-ghost">Reset</button>
+      </div>
+    </section>
+
+    <!-- Main Checklist Output -->
+    <div id="resultsArea"></div>
+
+    <!-- Print-Only Sign-Off Block -->
+    <footer id="printSignoff" class="print-only print-signoff hidden">
+      <div class="sign-line">Shelf Tags Updated By (Signature &amp; Name)</div>
+      <div class="sign-line">Verified By Supervisor / Manager</div>
+      <div class="sign-line">Date &amp; Time Completed</div>
+    </footer>
+  </main>
+
+  <!-- Mobile Sticky Bottom Thumb Bar -->
+  <div id="mobileDock" class="mobile-dock no-print hidden" aria-label="Floor progress and print">
+    <div class="mobile-dock-status">
+      <div id="mobileDockTitle" class="mobile-dock-title">0 / 0 checked</div>
+      <div id="mobileDockSub" class="mobile-dock-sub">Ready</div>
+    </div>
+    <button type="button" id="mobilePrintBtn" class="btn btn-primary" disabled>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 7V3h8v4M6 15H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="12" width="8" height="5" rx="1"/>
+      </svg>
+      Print / PDF
+    </button>
+  </div>
+
+  <!-- Interruptible Feedback Toast -->
+  <div id="toast" class="toast no-print" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button type="button" id="toastAction" class="toast-action hidden"></button>
+  </div>
+
+  <script>
+window.__PRICE_EVENT_SAMPLES__ = {"standard":{"fileName":"sample-price-events.txt","label":"Quick Sample (3 events · 29 items)","text":"RPT-PE01                                  ACC Supermarket                         Time- 17:39:53     Date:  9/10/26\n                                      PRICE EVENT LISTING                                            Page      1\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\nSELECTED STORES:   715   716   717   718   721   745   755   757   770   778   783   784   785   796   798   799   800   806   809\nSELECTED STORES:   817   832   833   834   852   868   870   872   876   878   880   887   889   891 11201 11203 11205 11207 11209\nSELECTED STORES: 11211 11213 11215 11217 11222 11226 11228 11891 12101 12111 12114 12116 12117 12120 12122 12124 12126 12894 12896\nSELECTED STORES: 12898 13001 13017 13021 13024 13027 13029 13031 13033 13035 13101 13102 13890 13892 13894 14001 14003 14004 14005\nSELECTED STORES: 14006 14008 14009 15001 15003 15005 15007 15008 15009\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\n992601   REGULAR F&V PRICE UPDATE         STORE    9/11/26   99/99/99        PRICE ADJUSTMENT\n                                                   ------- Price -------                           Price     Price    Quantity\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\n 3428795       Bambi Kimchi Cabbage        1       185.000    1    185.000 000004809010209719    9/11/26   99/99/99\n 4073772       Garlic/kg                   1       145.000    1    140.000 000000000000000205    9/11/26   99/99/99\n 4081094       Granny Smith Apple #        1        50.000    1     50.000 000002800040810946    9/11/26   99/99/99\n 4085371       Watermelon Yellow/kg        1        59.000    1     69.000 000000000000000386    9/11/26   99/99/99\n 4095569       Banana Lacatan/kg           1        99.000    1     89.000 000000000000000758    9/11/26   99/99/99\n 4095571       Banana Saba/kg              1        60.000    1     59.000 000000000000000760    9/11/26   99/99/99\n 4095577       Mango/kg                    1       249.000    1    249.000 000000000000000765    9/11/26   99/99/99\n 4095578       Papaya Solo/kg              1        80.000    1     79.000 000000000000000770    9/11/26   99/99/99\n 4095579       Papaya Red Lady/kg          1        69.000    1     59.000 000000000000000772    9/11/26   99/99/99\n 4095581       Calamansi/kg                1        99.000    1     79.000 000000000000000782    9/11/26   99/99/99\n 4095591       Red Delicious Apple#        1        40.000    1     45.000 000002800040955913    9/11/26   99/99/99\n 4095619       Banana Latundan/kg          1        65.000    1     79.000 000000000000000826    9/11/26   99/99/99\n 4095620       Guyabano/kg                 1        99.000    1    109.000 000000000000000827    9/11/26   99/99/99\n 4095630       Lanzones/kg                 1        85.000    1    120.000 000000000000000838    9/11/26   99/99/99\nRPT-PE01                                  ACC Supermarket                         Time- 17:39:53     Date:  9/10/26\n                                      PRICE EVENT LISTING                                            Page      2\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\n 4101999       Native Pechay/kg            1       120.000    1    120.000 000000000000000957    9/11/26   99/99/99\n 4102004       Okra/kg                     1        99.000    1     99.000 000000000000000985    9/11/26   99/99/99\n 4102005       Ampalaya/kg                 1       129.000    1    120.000 000000000000000965    9/11/26   99/99/99\n                                         *** END OF REPORT ***\nRPT-PE01                                  ACC Supermarket                         Time- 18:05:42     Date: 10/08/26\n                                      PRICE EVENT LISTING                                            Page      1\nCurrency Code: PHP                      Price Book: RET\nSELECTED STORES:   137   140   239   240   257   285   295   327   340   343   372   387   417   457   460\nSELECTED STORES:   485   487   494   517   549   557   575   585   595   612   650   657   665   670   685\nSELECTED STORES:   715   716   717   718   721   745   755   757   800   806   809   817   832   833   834\nSELECTED STORES:   876   878   880   887   889   891 11203 11205 11207 11209 11211 11213 11215 11217 11226\nSELECTED STORES: 12124 12894 12896 12898 13021 13024 13029 13031 13035 13890 13892 13894 14001 15001\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\n994043   WEEKEND PROMO SPECIALS         STORE   10/09/26   10/11/26        PRICE ADJUSTMENT\n                                                   ------- Price -------                           Price     Price    Quantity\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\n 4095581       Calamansi/kg                1        79.000    1     39.000 000000000000000782   10/09/26   10/11/26\n 4102006       Squash-Suprema/kg           1        49.000    1     39.000 000000000000001303   10/09/26   10/11/26\n 4102008       Eggplant/kg                 1       120.000    1     99.000 000000000000000964   10/09/26   10/11/26\n 4102095       Red Onion Med/kg            1       120.000    1     99.000 000000000000001393   10/09/26   10/11/26\n 4128813       Cucumber/kg                 1        59.000    1     39.000 000000000000001784   10/09/26   10/11/26\n 4185920       Lettuce Hydroponic/c        1        49.000    1     39.000 000002800041859203   10/09/26   10/11/26\n 4452124       Crimson Grapes Sdles        1       120.000    1     99.000 000002800044521244   10/09/26   10/11/26\n                                         *** END OF REPORT ***\nRPT-PE01                                  ACC Supermarket                         Time- 18:05:56     Date: 10/08/26\n                                      PRICE EVENT LISTING                                            Page      1\nCurrency Code: PHP                      Price Book: RET\nSELECTED STORES:   285   372   387   457   465   475   479   485   549   657   685   714\nSELECTED STORES:   832   852   868   870   880 11207 11209 11211 11213 11215 11217 11226\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\n993589   WEEKEND PROMO SPECIALS         STORE   10/09/26   10/11/26        PRICE ADJUSTMENT\n                                                   ------- Price -------                           Price     Price    Quantity\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\n 3020104       CDO Reg Cooked Ham 2        1       115.000    1    109.000 000004800245012345   10/09/26   10/11/26\n 3048183       Dari Creme Buttermil        1        62.000    1     56.000 000004805358012345   10/09/26   10/11/26\n 3056804       PF Honeycured Bacon         1       187.000    1    169.000 000004808887012345   10/09/26   10/11/26\n 3102031       Greatbuys Washed Sug        1        40.000    1     35.000 000000000002012345   10/09/26   10/11/26\n 3875824       Peacock Prem. Rice 5        1       315.500    1    295.000 000002800038758241   10/09/26   10/11/26\n                                         *** END OF REPORT ***\n"},"stress":{"fileName":"stress-test-price-events.txt","label":"Stress Test (12 events · 282 items)","text":"RPT-PE01                                  ACC Supermarket                         Time- 17:39:53     Date:  9/10/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\nSELECTED STORES:   715   716   717   718   721   745   755   757   770   778   783   784   785   796   798   799\r\nSELECTED STORES:   800   806   809   817   832   833   834   852   868   870   872   876   878   880   887   889\r\nSELECTED STORES:   891  1715  7150 11201 11203 11205 11207 11209 11211 11213 11215 11217 11222 11226 11228 11891\r\nSELECTED STORES: 12101 12111 12114 12116 12117 12120 12122 12124 12126 12894 12896 12898 13001 13017 13021 13024\r\nSELECTED STORES: 13027 13029 13031 13033 13035 13101 13102 13890 13892 13894 14001 14003 14004 14005 14006 14008\r\nSELECTED STORES: 14009 15001 15003 15005 15007 15008 15009\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n992601   REGULAR F&V PRICE UPDATE         STORE    9/11/26   99/99/99        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3010013       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003010013    9/11/26   99/99/99\r\n 3010026       Garlic/kg                  1       145.000    1    140.000 000000480003010026    9/11/26   99/99/99\r\n 3010039       Granny Smith Apple #       1        50.000    1     50.000               4011    9/11/26   99/99/99\r\n 3010052       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003010052    9/11/26   99/99/99\r\n 3010065       Banana Lacatan/kg          1        99.000    1     89.000 000000480003010065    9/11/26   99/99/99\r\n 3010078       Banana Saba/kg             1        60.000    1     59.000 000000480003010078    9/11/26   99/99/99\r\n 3010091       Mango/kg                   1       249.000    1    249.000 000000480003010091    9/11/26   99/99/99\r\n 3010104       Papaya Solo/kg             1        80.000    1     79.000 000000480003010104    9/11/26   99/99/99\r\n 3010117       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003010117    9/11/26   99/99/99\r\n 3010130       Calamansi/kg               1        99.000    1     79.000 000000480003010130    9/11/26   99/99/99\r\n 3010143       Red Delicious Apple#       1        40.000    1     45.000 000000480003010143    9/11/26   99/99/99\r\n 3010156       Kiat Kiat/kg               1       179.000    1    179.000 000000480003010156    9/11/26   99/99/99\r\n 3010169       Crimson Grapes/kg          1       198.000    1    189.000 000000480003010169    9/11/26   99/99/99\r\n 3010182       Durian/kg                  1       249.000    1    199.000 000000480003010182    9/11/26   99/99/99\r\n 3010195       Banana Latundan/kg         1        65.000    1     79.000 000000480003010195    9/11/26   99/99/99\r\n 3010208       Guyabano/kg                1        99.000    1    109.000 000000480003010208    9/11/26   99/99/99\r\n 3010221       Mangosteen/kg              1       199.000    1    149.000 000000480003010221    9/11/26   99/99/99\r\n 3010234       Lanzones/kg                1        85.000    1    120.000 000000480003010234    9/11/26   99/99/99\r\n 3010247       Avocado/kg                 1       149.000    1    149.000 000000480003010247    9/11/26   99/99/99\r\n 3010260       Dragon Fruit/kg            1       199.000    1    189.000 000000480003010260    9/11/26   99/99/99\r\nRPT-PE01                                  ACC Supermarket                         Time- 17:39:53     Date:  9/10/26\r\n                                      PRICE EVENT LISTING                                            Page      2\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3010273       Piña Gold Pineapple/pc     1        55.000    1     49.000 000000480003010273    9/11/26   99/99/99\r\n 3010286       Native Pechay/kg           1       120.000    1    120.000 000000480003010286    9/11/26   99/99/99\r\n 3010299       Okra/kg                    1        99.000    1     99.000 000000480003010299    9/11/26   99/99/99\r\n 3010312       Ampalaya/kg                1       129.000    1    120.000 000000480003010312    9/11/26   99/99/99\r\n 3010325       CDO Reg Cooked Ham 2       1       115.000    1    109.000 000000480003010325    9/11/26   99/99/99\r\n 3010338       Dari Creme Buttermil       1        62.000    1     56.000 000000480003010338    9/11/26   99/99/99\r\n 3010351       PF Honeycured Bacon        1       187.000    1    169.000 000000480003010351    9/11/26   99/99/99\r\n 3010364       Greatbuys Washed Sug       1        40.000    1     35.000 000000480003010364    9/11/26   99/99/99\r\n 3010377       Peacock Prem. Rice 5       1       315.500    1    295.000 000000480003010377    9/11/26   99/99/99\r\n 3010390       Refill Oil 1/kg (Rpk       1       122.000    1    115.000 000000480003010390    9/11/26   99/99/99\r\n 3010403       Sinandomeng Rice 25kg      1     1,250.000    1  1,195.500 000000480003010403    9/11/26   99/99/99\r\n 3010416       Jasmine Rice Sack 50kg     1     2,495.000    1  2,650.000 000000480003010416    9/11/26   99/99/99\r\n 3010429       Palm Oil Tin 16Ltr         1     1,840.000    1  1,799.000 000000480003010429    9/11/26   99/99/99\r\n 3010442       San Miguel Beer 6-Pk       1       285.000    1    299.000 000000480003010442    9/11/26   99/99/99\r\n 3010455       Nestle Bear Brand 300g     1       132.500    1    138.000 000000480003010455    9/11/26   99/99/99\r\n 3010468       Magnolia Chicken 1.2kg     1       245.000    1    229.000 000000480003010468    9/11/26   99/99/99\r\n 3010481       UFC Banana Catsup 550g     1        48.500    1     48.500 000000480003010481    9/11/26   99/99/99\r\n 3010494       GreatBuys Table Eggs       1       250.000    1    219.000 000000480003010494    9/11/26   99/99/99\r\n 3010507       Squash-Suprema/kg          1        49.000    1     39.000 000000480003010507    9/11/26   99/99/99\r\n 3010520       Eggplant/kg                1       120.000    1     99.000 000000480003010520    9/11/26   99/99/99\r\nRPT-PE01                                  ACC Supermarket                         Time- 17:39:53     Date:  9/10/26\r\n                                      PRICE EVENT LISTING                                            Page      3\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3010533       Red Onion Med/kg           1       120.000    1     99.000 000000480003010533    9/11/26   99/99/99\r\n 3010546       Cucumber/kg                1        59.000    1     39.000 000000480003010546    9/11/26   99/99/99\r\n 3010559       Lettuce Hydroponic/c       1        49.000    1     39.000 000000480003010559    9/11/26   99/99/99\r\n 3010572       Oishi Prawn Crack 90g      1        34.500    1     39.000 000000480003010572    9/11/26   99/99/99\r\n 3010585       Kopiko Brown 10x27.5g      1        89.000    1     84.500 000000480003010585    9/11/26   99/99/99\r\n 3010598       Century Tuna Flakes 2      1        42.000    1     44.500 000000480003010598    9/11/26   99/99/99\r\n 3010611       Silver Swan Soy 1Ltr       1        58.000    1     55.000 000000480003010611    9/11/26   99/99/99\r\n 3010624       Datu Puti Vinegar 1L       1        49.000    1     49.000 000000480003010624    9/11/26   99/99/99\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 18:05:42     Date: 10/08/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP                      Price Book: RET\r\nSELECTED STORES:   137   140   285   372   715   832 11203 11211 14001 15001\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994043   WEEKEND PROMO SPECIALS         STORE   10/09/26   10/11/26        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3010637       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003010637   10/09/26   10/11/26   250\r\n 3010650       Garlic/kg                  1       145.000    1    140.000 000000480003010650   10/09/26   10/11/26\r\n 3010663       Granny Smith Apple #       1        50.000    1     50.000 000000480003010663   10/09/26   10/11/26\r\n 3010676       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003010676   10/09/26   10/11/26\r\n 3010689       Banana Lacatan/kg          1        99.000    1     89.000 000000480003010689   10/09/26   10/11/26   1250\r\n 3010702       Banana Saba/kg             1        60.000    1     59.000 000000480003010702   10/09/26   10/11/26\r\n 3010715       Mango/kg                   1       249.000    1    249.000 000000480003010715   10/09/26   10/11/26\r\n 3010728       Papaya Solo/kg             1        80.000    1     79.000 000000480003010728   10/09/26   10/11/26\r\n 3010741       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003010741   10/09/26   10/11/26   2250\r\n 3010754       Calamansi/kg               1        99.000    1     79.000 000000480003010754   10/09/26   10/11/26\r\n 3010767       Red Delicious Apple#       1        40.000    1     45.000 000000480003010767   10/09/26   10/11/26\r\n 3010780       Kiat Kiat/kg               1       179.000    1    179.000 000000480003010780   10/09/26   10/11/26\r\n 3010793       Crimson Grapes/kg          1       198.000    1    189.000 000000480003010793   10/09/26   10/11/26   3250\r\n 3010806       Durian/kg                  1       249.000    1    199.000 000000480003010806   10/09/26   10/11/26\r\n 3010819       Banana Latundan/kg         1        65.000    1     79.000 000000480003010819   10/09/26   10/11/26\r\n 3010832       Guyabano/kg                1        99.000    1    109.000 000000480003010832   10/09/26   10/11/26\r\n 3010845       Mangosteen/kg              1       199.000    1    149.000 000000480003010845   10/09/26   10/11/26   4250\r\n 3010858       Lanzones/kg                1        85.000    1    120.000 000000480003010858   10/09/26   10/11/26\r\n 3010871       Avocado/kg                 1       149.000    1    149.000 000000480003010871   10/09/26   10/11/26\r\n 3010884       Dragon Fruit/kg            1       199.000    1    189.000 000000480003010884   10/09/26   10/11/26\r\nRPT-PE01                                  ACC Supermarket                         Time- 18:05:42     Date: 10/08/26\r\n                                      PRICE EVENT LISTING                                            Page      2\r\nCurrency Code: PHP                      Price Book: RET\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3010897       Piña Gold Pineapple/pc     1        55.000    1     49.000 000000480003010897   10/09/26   10/11/26   5250\r\n 3010910       Native Pechay/kg           1       120.000    1    120.000 000000480003010910   10/09/26   10/11/26\r\n 3010923       Okra/kg                    1        99.000    1     99.000 000000480003010923   10/09/26   10/11/26\r\n 3010936       Ampalaya/kg                1       129.000    1    120.000 000000480003010936   10/09/26   10/11/26\r\n 3010949       CDO Reg Cooked Ham 2       1       115.000    1    109.000 000000480003010949   10/09/26   10/11/26   6250\r\n 3010962       Dari Creme Buttermil       1        62.000    1     56.000 000000480003010962   10/09/26   10/11/26\r\n 3010975       PF Honeycured Bacon        1       187.000    1    169.000 000000480003010975   10/09/26   10/11/26\r\n 3010988       Greatbuys Washed Sug       1        40.000    1     35.000 000000480003010988   10/09/26   10/11/26\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 18:05:56     Date: 10/08/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP                      Price Book: RET\r\nSELECTED STORES:   285   372   457   714   832  1715  7150 11207 11211\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n993589   PROMO_PO_BULK RICE & OIL          STORE   10/09/26   10/11/26        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3011001       Bambi Kimchi Cabbage       1     1,250.000    1  1,195.500 000000480003011001   10/09/26   10/11/26\r\n 3011014       Garlic/kg                  1       145.000    1    140.000 000000480003011014   10/09/26   10/11/26\r\n 3011027       Granny Smith Apple #       1        50.000    1     50.000 000000480003011027   10/09/26   10/11/26\r\n 3011040       Watermelon Yellow/kg       1     1,325.000    1  1,400.000 000000480003011040   10/09/26   10/11/26\r\n 3011053       Banana Lacatan/kg          1        99.000    1     89.000 000000480003011053   10/09/26   10/11/26\r\n 3011066       Banana Saba/kg             1        60.000    1     59.000 000000480003011066   10/09/26   10/11/26\r\n 3011079       Mango/kg                   1     1,400.000    1  1,345.500 000000480003011079   10/09/26   10/11/26\r\n 3011092       Papaya Solo/kg             1        80.000    1     79.000 000000480003011092   10/09/26   10/11/26\r\n 3011105       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003011105   10/09/26   10/11/26\r\n 3011118       Calamansi/kg               1     1,475.000    1  1,550.000 000000480003011118   10/09/26   10/11/26\r\n 3011131       Red Delicious Apple#       1        40.000    1     45.000 000000480003011131   10/09/26   10/11/26\r\n 3011144       Kiat Kiat/kg               1       179.000    1    179.000 000000480003011144   10/09/26   10/11/26\r\n 3011157       Crimson Grapes/kg          1     1,550.000    1  1,495.500 000000480003011157   10/09/26   10/11/26\r\n 3011170       Durian/kg                  1       249.000    1    199.000 000000480003011170   10/09/26   10/11/26\r\n 3011183       Banana Latundan/kg         1        65.000    1     79.000 000000480003011183   10/09/26   10/11/26\r\n 3011196       Guyabano/kg                1     1,625.000    1  1,700.000 000000480003011196   10/09/26   10/11/26\r\n 3011209       Mangosteen/kg              1       199.000    1    149.000 000000480003011209   10/09/26   10/11/26\r\n 3011222       Lanzones/kg                1        85.000    1    120.000 000000480003011222   10/09/26   10/11/26\r\n 3011235       Avocado/kg                 1     1,700.000    1  1,645.500 000000480003011235   10/09/26   10/11/26\r\n 3011248       Dragon Fruit/kg            1       199.000    1    189.000 000000480003011248   10/09/26   10/11/26\r\nRPT-PE01                                  ACC Supermarket                         Time- 18:05:56     Date: 10/08/26\r\n                                      PRICE EVENT LISTING                                            Page      2\r\nCurrency Code: PHP                      Price Book: RET\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3011261       Piña Gold Pineapple/pc     1        55.000    1     49.000 000000480003011261   10/09/26   10/11/26\r\n 3011274       Native Pechay/kg           1     1,775.000    1  1,850.000 000000480003011274   10/09/26   10/11/26\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 09:14:20     Date: 10/11/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\nSELECTED STORES:    71   137   239   485   549   715 12894 13001\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994101   GROCERY REGULAR UPDATE A          STORE   10/12/26   99/99/99        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3011287       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003011287   10/12/26   99/99/99\r\n 3011300       Garlic/kg                  1       145.000    1    140.000 000000480003011300   10/12/26   99/99/99\r\n 3011313       Granny Smith Apple #       1        50.000    1     50.000 000000480003011313   10/12/26   99/99/99\r\n 3011326       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003011326   10/12/26   99/99/99\r\n 3011339       Banana Lacatan/kg          1        99.000    1     89.000 000000480003011339   10/12/26   99/99/99\r\n 3011352       Banana Saba/kg             1        60.000    1     59.000 000000480003011352   10/12/26   99/99/99\r\n 3011365       Mango/kg                   1       249.000    1    249.000 000000480003011365   10/12/26   99/99/99\r\n 3011378       Papaya Solo/kg             1        80.000    1     79.000 000000480003011378   10/12/26   99/99/99\r\n 3011391       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003011391   10/12/26   99/99/99\r\n 3011404       Calamansi/kg               1        99.000    1     79.000 000000480003011404   10/12/26   99/99/99\r\n 3011417       Red Delicious Apple#       1        40.000    1     45.000 000000480003011417   10/12/26   99/99/99\r\n 3011430       Kiat Kiat/kg               1       179.000    1    179.000 000000480003011430   10/12/26   99/99/99\r\n 3011443       Crimson Grapes/kg          1       198.000    1    189.000 000000480003011443   10/12/26   99/99/99\r\n 3011456       Durian/kg                  1       249.000    1    199.000 000000480003011456   10/12/26   99/99/99\r\n 3011469       Banana Latundan/kg         1        65.000    1     79.000 000000480003011469   10/12/26   99/99/99\r\n 3011482       Guyabano/kg                1        99.000    1    109.000 000000480003011482   10/12/26   99/99/99\r\n 3011495       Mangosteen/kg              1       199.000    1    149.000 000000480003011495   10/12/26   99/99/99\r\n 3011508       Lanzones/kg                1        85.000    1    120.000 000000480003011508   10/12/26   99/99/99\r\n 3011521       Avocado/kg                 1       149.000    1    149.000 000000480003011521   10/12/26   99/99/99\r\n 3011534       Dragon Fruit/kg            1       199.000    1    189.000 000000480003011534   10/12/26   99/99/99\r\nRPT-PE01                                  ACC Supermarket                         Time- 09:14:20     Date: 10/11/26\r\n                                      PRICE EVENT LISTING                                            Page      2\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3011547       Piña Gold Pineapple/pc     1        55.000    1     49.000 000000480003011547   10/12/26   99/99/99\r\n 3011560       Native Pechay/kg           1       120.000    1    120.000 000000480003011560   10/12/26   99/99/99\r\n 3011573       Okra/kg                    1        99.000    1     99.000 000000480003011573   10/12/26   99/99/99\r\n 3011586       Ampalaya/kg                1       129.000    1    120.000 000000480003011586   10/12/26   99/99/99\r\n 3011599       CDO Reg Cooked Ham 2       1       115.000    1    109.000 000000480003011599   10/12/26   99/99/99\r\n 3011612       Dari Creme Buttermil       1        62.000    1     56.000 000000480003011612   10/12/26   99/99/99\r\n 3011625       PF Honeycured Bacon        1       187.000    1    169.000 000000480003011625   10/12/26   99/99/99\r\n 3011638       Greatbuys Washed Sug       1        40.000    1     35.000 000000480003011638   10/12/26   99/99/99\r\n 3011651       Peacock Prem. Rice 5       1       315.500    1    295.000 000000480003011651   10/12/26   99/99/99\r\n 3011664       Refill Oil 1/kg (Rpk       1       122.000    1    115.000 000000480003011664   10/12/26   99/99/99\r\n 3011677       Sinandomeng Rice 25kg      1     1,250.000    1  1,195.500 000000480003011677   10/12/26   99/99/99\r\n 3011690       Jasmine Rice Sack 50kg     1     2,495.000    1  2,650.000 000000480003011690   10/12/26   99/99/99\r\n 3011703       Palm Oil Tin 16Ltr         1     1,840.000    1  1,799.000 000000480003011703   10/12/26   99/99/99\r\n 3011716       San Miguel Beer 6-Pk       1       285.000    1    299.000 000000480003011716   10/12/26   99/99/99\r\n 3011729       Nestle Bear Brand 300g     1       132.500    1    138.000 000000480003011729   10/12/26   99/99/99\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 09:16:04     Date: 10/11/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP                      Price Book: RET\r\nSELECTED STORES:   465   475   479   657   685   870   880 13890 14009\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994102   GROCERY REGULAR UPDATE B          STORE   10/12/26   99/99/99        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3011742       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003011742   10/12/26   99/99/99\r\n 3011755       Garlic/kg                  1       145.000    1    140.000 000000480003011755   10/12/26   99/99/99\r\n 3011768       Granny Smith Apple #       1        50.000    1     50.000 000000480003011768   10/12/26   99/99/99\r\n 3011781       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003011781   10/12/26   99/99/99\r\n 3011794       Banana Lacatan/kg          1        99.000    1     89.000 000000480003011794   10/12/26   99/99/99\r\n 3011807       Banana Saba/kg             1        60.000    1     59.000 000000480003011807   10/12/26   99/99/99\r\n 3011820       Mango/kg                   1       249.000    1    249.000 000000480003011820   10/12/26   99/99/99\r\n 3011833       Papaya Solo/kg             1        80.000    1     79.000 000000480003011833   10/12/26   99/99/99\r\n 3011846       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003011846   10/12/26   99/99/99\r\n 3011859       Calamansi/kg               1        99.000    1     79.000 000000480003011859   10/12/26   99/99/99\r\n 3011872       Red Delicious Apple#       1        40.000    1     45.000 000000480003011872   10/12/26   99/99/99\r\n 3011885       Kiat Kiat/kg               1       179.000    1    179.000 000000480003011885   10/12/26   99/99/99\r\n 3011898       Crimson Grapes/kg          1       198.000    1    189.000 000000480003011898   10/12/26   99/99/99\r\n 3011911       Durian/kg                  1       249.000    1    199.000 000000480003011911   10/12/26   99/99/99\r\n 3011924       Banana Latundan/kg         1        65.000    1     79.000 000000480003011924   10/12/26   99/99/99\r\n 3011937       Guyabano/kg                1        99.000    1    109.000 000000480003011937   10/12/26   99/99/99\r\n 3011950       Mangosteen/kg              1       199.000    1    149.000 000000480003011950   10/12/26   99/99/99\r\n 3011963       Lanzones/kg                1        85.000    1    120.000 000000480003011963   10/12/26   99/99/99\r\n 3011976       Avocado/kg                 1       149.000    1    149.000 000000480003011976   10/12/26   99/99/99\r\n 3011989       Dragon Fruit/kg            1       199.000    1    189.000 000000480003011989   10/12/26   99/99/99\r\nRPT-PE01                                  ACC Supermarket                         Time- 09:16:04     Date: 10/11/26\r\n                                      PRICE EVENT LISTING                                            Page      2\r\nCurrency Code: PHP                      Price Book: RET\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3012002       Piña Gold Pineapple/pc     1        55.000    1     49.000 000000480003012002   10/12/26   99/99/99\r\n 3012015       Native Pechay/kg           1       120.000    1    120.000 000000480003012015   10/12/26   99/99/99\r\n 3012028       Okra/kg                    1        99.000    1     99.000 000000480003012028   10/12/26   99/99/99\r\n 3012041       Ampalaya/kg                1       129.000    1    120.000 000000480003012041   10/12/26   99/99/99\r\n 3012054       CDO Reg Cooked Ham 2       1       115.000    1    109.000 000000480003012054   10/12/26   99/99/99\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 11:30:11     Date: 10/14/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP                      Price Book: RET\r\nSELECTED STORES:   715   832 11201 11205 15009\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994210   BUY2 MULTIBUY BUNDLE PROMO        STORE   10/15/26   10/20/26        PROMO BUNDLE\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3012067       Bambi Kimchi Cabbage       1        50.000    2     50.000 000000480003012067   10/15/26   10/20/26\r\n 3012080       Garlic/kg                  1       145.000    3    140.000 000000480003012080   10/15/26   10/20/26\r\n 3012093       Granny Smith Apple #       1        50.000    3     50.000 000000480003012093   10/15/26   10/20/26\r\n 3012106       Watermelon Yellow/kg       1        59.000    3     69.000 000000480003012106   10/15/26   10/20/26\r\n 3012119       Banana Lacatan/kg          1        99.000    1     89.000 000000480003012119   10/15/26   10/20/26\r\n 3012132       Banana Saba/kg             1        60.000    1     59.000 000000480003012132   10/15/26   10/20/26\r\n 3012145       Mango/kg                   1       249.000    1    249.000 000000480003012145   10/15/26   10/20/26\r\n 3012158       Papaya Solo/kg             1        80.000    1     79.000 000000480003012158   10/15/26   10/20/26\r\n 3012171       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003012171   10/15/26   10/20/26\r\n 3012184       Calamansi/kg               1        99.000    1     79.000 000000480003012184   10/15/26   10/20/26\r\n 3012197       Red Delicious Apple#       1        40.000    1     45.000 000000480003012197   10/15/26   10/20/26\r\n 3012210       Kiat Kiat/kg               1       179.000    1    179.000 000000480003012210   10/15/26   10/20/26\r\n 3012223       Crimson Grapes/kg          1       198.000    1    189.000 000000480003012223   10/15/26   10/20/26\r\n 3012236       Durian/kg                  1       249.000    1    199.000 000000480003012236   10/15/26   10/20/26\r\n 3012249       Banana Latundan/kg         1        65.000    1     79.000 000000480003012249   10/15/26   10/20/26\r\n 3012262       Guyabano/kg                1        99.000    1    109.000 000000480003012262   10/15/26   10/20/26\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 14:02:33     Date: 10/15/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\nSELECTED STORES:   140   240   295   340   517   612   800   806   809\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994305   MEAT & POULTRY WEEKLY ADJ         STORE   10/16/26   99/99/99        COST REVISION\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3012275       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003012275   10/16/26   99/99/99\r\n 3012288       Garlic/kg                  1       145.000    1    140.000 000000480003012288   10/16/26   99/99/99\r\n 3012301       Granny Smith Apple #       1        50.000    1     50.000 000000480003012301   10/16/26   99/99/99\r\n 3012314       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003012314   10/16/26   99/99/99\r\n 3012327       Banana Lacatan/kg          1        99.000    1     89.000 000000480003012327   10/16/26   99/99/99\r\n 3012340       Banana Saba/kg             1        60.000    1     59.000 000000480003012340   10/16/26   99/99/99\r\n 3012353       Mango/kg                   1       249.000    1    249.000 000000480003012353   10/16/26   99/99/99\r\n 3012366       Papaya Solo/kg             1        80.000    1     79.000 000000480003012366   10/16/26   99/99/99\r\n 3012379       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003012379   10/16/26   99/99/99\r\n 3012392       Calamansi/kg               1        99.000    1     79.000 000000480003012392   10/16/26   99/99/99\r\n 3012405       Red Delicious Apple#       1        40.000    1     45.000 000000480003012405   10/16/26   99/99/99\r\n 3012418       Kiat Kiat/kg               1       179.000    1    179.000 000000480003012418   10/16/26   99/99/99\r\n 3012431       Crimson Grapes/kg          1       198.000    1    189.000 000000480003012431   10/16/26   99/99/99\r\n 3012444       Durian/kg                  1       249.000    1    199.000 000000480003012444   10/16/26   99/99/99\r\n 3012457       Banana Latundan/kg         1        65.000    1     79.000 000000480003012457   10/16/26   99/99/99\r\n 3012470       Guyabano/kg                1        99.000    1    109.000 000000480003012470   10/16/26   99/99/99\r\n 3012483       Mangosteen/kg              1       199.000    1    149.000 000000480003012483   10/16/26   99/99/99\r\n 3012496       Lanzones/kg                1        85.000    1    120.000 000000480003012496   10/16/26   99/99/99\r\n 3012509       Avocado/kg                 1       149.000    1    149.000 000000480003012509   10/16/26   99/99/99\r\n 3012522       Dragon Fruit/kg            1       199.000    1    189.000 000000480003012522   10/16/26   99/99/99\r\nRPT-PE01                                  ACC Supermarket                         Time- 14:02:33     Date: 10/15/26\r\n                                      PRICE EVENT LISTING                                            Page      2\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3012535       Piña Gold Pineapple/pc     1        55.000    1     49.000 000000480003012535   10/16/26   99/99/99\r\n 3012548       Native Pechay/kg           1       120.000    1    120.000 000000480003012548   10/16/26   99/99/99\r\n 3012561       Okra/kg                    1        99.000    1     99.000 000000480003012561   10/16/26   99/99/99\r\n 3012574       Ampalaya/kg                1       129.000    1    120.000 000000480003012574   10/16/26   99/99/99\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 15:45:00     Date: 10/16/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP                      Price Book: RET\r\nSELECTED STORES:    71   714  1715  7150 12101 12126\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994412   DAIRY & CHILLED MARKDOWN          STORE   10/17/26   10/19/26        CLEARANCE\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3012587       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003012587   10/17/26   10/19/26\r\n 3012600       Garlic/kg                  1       145.000    1    140.000 000000480003012600   10/17/26   10/19/26\r\n 3012613       Granny Smith Apple #       1        50.000    1     50.000 000000480003012613   10/17/26   10/19/26\r\n 3012626       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003012626   10/17/26   10/19/26\r\n 3012639       Banana Lacatan/kg          1        99.000    1     89.000 000000480003012639   10/17/26   10/19/26\r\n 3012652       Banana Saba/kg             1        60.000    1     59.000 000000480003012652   10/17/26   10/19/26\r\n 3012665       Mango/kg                   1       249.000    1    249.000 000000480003012665   10/17/26   10/19/26\r\n 3012678       Papaya Solo/kg             1        80.000    1     79.000 000000480003012678   10/17/26   10/19/26\r\n 3012691       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003012691   10/17/26   10/19/26\r\n 3012704       Calamansi/kg               1        99.000    1     79.000 000000480003012704   10/17/26   10/19/26\r\n 3012717       Red Delicious Apple#       1        40.000    1     45.000 000000480003012717   10/17/26   10/19/26\r\n 3012730       Kiat Kiat/kg               1       179.000    1    179.000 000000480003012730   10/17/26   10/19/26\r\n 3012743       Crimson Grapes/kg          1       198.000    1    189.000 000000480003012743   10/17/26   10/19/26\r\n 3012756       Durian/kg                  1       249.000    1    199.000 000000480003012756   10/17/26   10/19/26\r\n 3012769       Banana Latundan/kg         1        65.000    1     79.000 000000480003012769   10/17/26   10/19/26\r\n 3012782       Guyabano/kg                1        99.000    1    109.000 000000480003012782   10/17/26   10/19/26\r\n 3012795       Mangosteen/kg              1       199.000    1    149.000 000000480003012795   10/17/26   10/19/26\r\n 3012808       Lanzones/kg                1        85.000    1    120.000 000000480003012808   10/17/26   10/19/26\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 16:12:44     Date: 10/17/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\nSELECTED STORES:   715   716   717   718   721   745   755   757\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994500   BEVERAGE SUPPLIER INCREASE        STORE   10/18/26   99/99/99        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3012821       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003012821   10/18/26   99/99/99\r\n 3012834       Garlic/kg                  1       145.000    1    140.000 000000480003012834   10/18/26   99/99/99\r\n 3012847       Granny Smith Apple #       1        50.000    1     50.000 000000480003012847   10/18/26   99/99/99\r\n 3012860       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003012860   10/18/26   99/99/99\r\n 3012873       Banana Lacatan/kg          1        99.000    1     89.000 000000480003012873   10/18/26   99/99/99\r\n 3012886       Banana Saba/kg             1        60.000    1     59.000 000000480003012886   10/18/26   99/99/99\r\n 3012899       Mango/kg                   1       249.000    1    249.000 000000480003012899   10/18/26   99/99/99\r\n 3012912       Papaya Solo/kg             1        80.000    1     79.000 000000480003012912   10/18/26   99/99/99\r\n 3012925       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003012925   10/18/26   99/99/99\r\n 3012938       Calamansi/kg               1        99.000    1     79.000 000000480003012938   10/18/26   99/99/99\r\n 3012951       Red Delicious Apple#       1        40.000    1     45.000 000000480003012951   10/18/26   99/99/99\r\n 3012964       Kiat Kiat/kg               1       179.000    1    179.000 000000480003012964   10/18/26   99/99/99\r\n 3012977       Crimson Grapes/kg          1       198.000    1    189.000 000000480003012977   10/18/26   99/99/99\r\n 3012990       Durian/kg                  1       249.000    1    199.000 000000480003012990   10/18/26   99/99/99\r\n 3013003       Banana Latundan/kg         1        65.000    1     79.000 000000480003013003   10/18/26   99/99/99\r\n 3013016       Guyabano/kg                1        99.000    1    109.000 000000480003013016   10/18/26   99/99/99\r\n 3013029       Mangosteen/kg              1       199.000    1    149.000 000000480003013029   10/18/26   99/99/99\r\n 3013042       Lanzones/kg                1        85.000    1    120.000 000000480003013042   10/18/26   99/99/99\r\n 3013055       Avocado/kg                 1       149.000    1    149.000 000000480003013055   10/18/26   99/99/99\r\n 3013068       Dragon Fruit/kg            1       199.000    1    189.000 000000480003013068   10/18/26   99/99/99\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 17:01:09     Date: 10/18/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP                      Price Book: RET\r\nSELECTED STORES:   817   832   833   834   852   868   872   876   878\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994610   SNACKS & CONFECTIONERY ADJ        STORE   10/19/26   99/99/99        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3013081       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003013081   10/19/26   99/99/99\r\n 3013094       Garlic/kg                  1       145.000    1    140.000 000000480003013094   10/19/26   99/99/99\r\n 3013107       Granny Smith Apple #       1        50.000    1     50.000 000000480003013107   10/19/26   99/99/99\r\n 3013120       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003013120   10/19/26   99/99/99\r\n 3013133       Banana Lacatan/kg          1        99.000    1     89.000 000000480003013133   10/19/26   99/99/99\r\n 3013146       Banana Saba/kg             1        60.000    1     59.000 000000480003013146   10/19/26   99/99/99\r\n 3013159       Mango/kg                   1       249.000    1    249.000 000000480003013159   10/19/26   99/99/99\r\n 3013172       Papaya Solo/kg             1        80.000    1     79.000 000000480003013172   10/19/26   99/99/99\r\n 3013185       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003013185   10/19/26   99/99/99\r\n 3013198       Calamansi/kg               1        99.000    1     79.000 000000480003013198   10/19/26   99/99/99\r\n 3013211       Red Delicious Apple#       1        40.000    1     45.000 000000480003013211   10/19/26   99/99/99\r\n 3013224       Kiat Kiat/kg               1       179.000    1    179.000 000000480003013224   10/19/26   99/99/99\r\n 3013237       Crimson Grapes/kg          1       198.000    1    189.000 000000480003013237   10/19/26   99/99/99\r\n 3013250       Durian/kg                  1       249.000    1    199.000 000000480003013250   10/19/26   99/99/99\r\n 3013263       Banana Latundan/kg         1        65.000    1     79.000 000000480003013263   10/19/26   99/99/99\r\n 3013276       Guyabano/kg                1        99.000    1    109.000 000000480003013276   10/19/26   99/99/99\r\n 3013289       Mangosteen/kg              1       199.000    1    149.000 000000480003013289   10/19/26   99/99/99\r\n 3013302       Lanzones/kg                1        85.000    1    120.000 000000480003013302   10/19/26   99/99/99\r\n 3013315       Avocado/kg                 1       149.000    1    149.000 000000480003013315   10/19/26   99/99/99\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 18:22:15     Date: 10/19/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP Philippine Pesos     Price Book: RET Retail\r\nSELECTED STORES: 13017 13021 13024 13027 13029 13031 13033 13035\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994722   MIDMONTH RICE ROLLBACK            STORE   10/20/26   10/25/26        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3013328       Bambi Kimchi Cabbage       1     1,250.000    1  1,195.500 000000480003013328   10/20/26   10/25/26\r\n 3013341       Garlic/kg                  1       145.000    1    140.000 000000480003013341   10/20/26   10/25/26\r\n 3013354       Granny Smith Apple #       1        50.000    1     50.000 000000480003013354   10/20/26   10/25/26\r\n 3013367       Watermelon Yellow/kg       1     1,325.000    1  1,400.000 000000480003013367   10/20/26   10/25/26\r\n 3013380       Banana Lacatan/kg          1        99.000    1     89.000 000000480003013380   10/20/26   10/25/26\r\n 3013393       Banana Saba/kg             1        60.000    1     59.000 000000480003013393   10/20/26   10/25/26\r\n 3013406       Mango/kg                   1     1,400.000    1  1,345.500 000000480003013406   10/20/26   10/25/26\r\n 3013419       Papaya Solo/kg             1        80.000    1     79.000 000000480003013419   10/20/26   10/25/26\r\n 3013432       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003013432   10/20/26   10/25/26\r\n 3013445       Calamansi/kg               1     1,475.000    1  1,550.000 000000480003013445   10/20/26   10/25/26\r\n 3013458       Red Delicious Apple#       1        40.000    1     45.000 000000480003013458   10/20/26   10/25/26\r\n 3013471       Kiat Kiat/kg               1       179.000    1    179.000 000000480003013471   10/20/26   10/25/26\r\n 3013484       Crimson Grapes/kg          1     1,550.000    1  1,495.500 000000480003013484   10/20/26   10/25/26\r\n 3013497       Durian/kg                  1       249.000    1    199.000 000000480003013497   10/20/26   10/25/26\r\n 3013510       Banana Latundan/kg         1        65.000    1     79.000 000000480003013510   10/20/26   10/25/26\r\n                                         *** END OF REPORT ***\r\nRPT-PE01                                  ACC Supermarket                         Time- 19:00:00     Date: 10/20/26\r\n                                      PRICE EVENT LISTING                                            Page      1\r\nCurrency Code: PHP                      Price Book: RET\r\nSELECTED STORES:   715 15008 15009\r\n  Event  Event Description                 Level  Start Date  End Date  Event Reason\r\n994888   NO-TRAILER EOF EVENT CHECK        STORE   10/21/26   99/99/99        PRICE ADJUSTMENT\r\n                                                   ------- Price -------                           Price     Price    Quantity\r\n Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End\r\n 3013523       Bambi Kimchi Cabbage       1       185.000    1    185.000 000000480003013523   10/21/26   99/99/99\r\n 3013536       Garlic/kg                  1       145.000    1    140.000 000000480003013536   10/21/26   99/99/99\r\n 3013549       Granny Smith Apple #       1        50.000    1     50.000 000000480003013549   10/21/26   99/99/99\r\n 3013562       Watermelon Yellow/kg       1        59.000    1     69.000 000000480003013562   10/21/26   99/99/99\r\n 3013575       Banana Lacatan/kg          1        99.000    1     89.000 000000480003013575   10/21/26   99/99/99\r\n 3013588       Banana Saba/kg             1        60.000    1     59.000 000000480003013588   10/21/26   99/99/99\r\n 3013601       Mango/kg                   1       249.000    1    249.000 000000480003013601   10/21/26   99/99/99\r\n 3013614       Papaya Solo/kg             1        80.000    1     79.000 000000480003013614   10/21/26   99/99/99\r\n 3013627       Papaya Red Lady/kg         1        69.000    1     59.000 000000480003013627   10/21/26   99/99/99\r\n 3013640       Calamansi/kg               1        99.000    1     79.000 000000480003013640   10/21/26   99/99/99\r\n 3013653       Red Delicious Apple#       1        40.000    1     45.000 000000480003013653   10/21/26   99/99/99\r\n 3013666       Kiat Kiat/kg               1       179.000    1    179.000 000000480003013666   10/21/26   99/99/99\r\n"}};
+  </script>
+  <script>
+/**
+ * RPT-PE01 Price Event Listing Parser & Store Filter
+ * Pure, zero-dependency JavaScript (works in both Browser and Node.js).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.PriceEventParser = factory();
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const END_OF_REPORT_RE = /\*{3}\s*END OF REPORT\s*\*{3}/i;
+  const SELECTED_STORES_RE = /^\s*SELECTED STORES:\s*(.+)$/i;
+  const TIME_RE = /Time-\s*([0-9:]+)/i;
+  const DATE_RE = /Date:\s*([0-9/]+)/i;
+  const PAGE_RE = /Page\s+(\d+)/i;
+  const CURRENCY_RE = /Currency Code:\s*(.+?)(?=\s{2,}Price Book:|$)/i;
+  const PRICE_BOOK_RE = /Price Book:\s*(.+)$/i;
+
+  // Matches: 992601   REGULAR F&V PRICE UPDATE         STORE    9/11/26   99/99/99        PRICE ADJUSTMENT
+  const EVENT_ROW_RE =
+    /^\s*(\d{4,10})\s+(.+?)\s+(STORE|CHAIN|ZONE|ALL|GROUP|COMPANY|REGION|[A-Z]{3,12})\s+(\d{1,2}\/\d{1,2}\/\d{2,4})\s+(\d{1,2}\/\d{1,2}\/\d{2,4})(?:\s+(.*))?$/;
+
+  // Matches item lines with decimal Based On and Event prices (with optional thousand commas)
+  // and 4-to-22 digit UPC/PLU codes so numbers inside Descriptions (e.g. "CDO Reg Cooked Ham 2")
+  // are preserved cleanly.
+  const ITEM_ROW_RE =
+    /^\s*(\d{4,10})\s+(.+?)\s+(\d+)\s+((?:\d{1,3}(?:,\d{3})+|\d+)\.\d+)\s+(\d+)\s+((?:\d{1,3}(?:,\d{3})+|\d+)\.\d+)\s+(\d{4,22})(?:\s+(\d{1,2}\/\d{1,2}\/\d{2,4}))?(?:\s+(\d{1,2}\/\d{1,2}\/\d{2,4}))?(?:\s+(.*))?$/;
+
+  function parsePrice(raw) {
+    return Number(String(raw).replace(/,/g, ''));
+  }
+
+  function normalizeStoreId(raw) {
+    if (raw == null) return '';
+    const cleaned = String(raw)
+      .trim()
+      .replace(/^(?:store|st|#)\s*/i, '')
+      .trim();
+    return cleaned;
+  }
+
+  function sortStoreIds(storeList) {
+    return Array.from(new Set(storeList)).sort(function (a, b) {
+      const na = Number(a);
+      const nb = Number(b);
+      if (!Number.isNaN(na) && !Number.isNaN(nb)) {
+        return na - nb;
+      }
+      return a.localeCompare(b);
+    });
+  }
+
+  function classifyPriceChange(basedOnPrice, eventPrice, baseMlt, eventMlt) {
+    const diff = Number((eventPrice - basedOnPrice).toFixed(4));
+    const pctChange =
+      basedOnPrice > 0 ? Number(((diff / basedOnPrice) * 100).toFixed(2)) : 0;
+
+    let changeType = 'SAME';
+    if (diff > 0) {
+      changeType = 'UP';
+    } else if (diff < 0) {
+      changeType = 'DOWN';
+    } else if (eventMlt !== baseMlt) {
+      changeType = 'MLT_CHANGE';
+    }
+
+    return { diff, pctChange, changeType };
+  }
+
+  function isHeaderOrBoilerplateLine(line) {
+    const t = line.trim();
+    if (!t) return true;
+    if (/^(?:RPT-[A-Z0-9]+|[A-Z]{2,5}\d{2,5})\b/i.test(t)) return true;
+    if (/^PRICE EVENT LISTING/i.test(t)) return true;
+    if (/^Currency Code:/i.test(t)) return true;
+    if (/^SELECTED STORES:/i.test(t)) return true;
+    if (/^Event\s+Event Description/i.test(t)) return true;
+    if (/^-{3,}\s*Price\s*-{3,}/i.test(t)) return true;
+    if (/^Product\s+Description/i.test(t)) return true;
+    if (/^Price\s+Price\s+Quantity/i.test(t)) return true;
+    if (END_OF_REPORT_RE.test(t)) return true;
+    return false;
+  }
+
+  function parseReportBlock(blockLines, blockIndex, sourceFileName, warnings) {
+    const eventObj = {
+      blockIndex,
+      sourceFileName,
+      reportId: 'RPT-PE01',
+      company: '',
+      reportTime: '',
+      reportDate: '',
+      currencyCode: '',
+      priceBook: '',
+      pageCount: 0,
+      selectedStores: [],
+      appliesToAllStores: false,
+      eventId: '',
+      eventDescription: '',
+      level: '',
+      startDate: '',
+      endDate: '',
+      isPermanent: false,
+      eventReason: '',
+      items: [],
+    };
+
+    const storeSet = new Set();
+    let sawEventHeader = false;
+    let sawItemHeader = false;
+
+    for (let i = 0; i < blockLines.length; i++) {
+      const line = blockLines[i];
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+
+      if (/^(?:RPT-[A-Z0-9]+|[A-Z]{2,5}\d{2,5})\b/i.test(trimmed)) {
+        const idMatch = trimmed.match(/^((?:RPT-[A-Z0-9]+|[A-Z]{2,5}\d{2,5}))/i);
+        if (idMatch) eventObj.reportId = idMatch[1].toUpperCase();
+
+        const timeMatch = trimmed.match(TIME_RE);
+        if (timeMatch && !eventObj.reportTime) eventObj.reportTime = timeMatch[1];
+
+        const dateMatch = trimmed.match(DATE_RE);
+        if (dateMatch && !eventObj.reportDate) eventObj.reportDate = dateMatch[1];
+
+        if (!eventObj.company) {
+          const between = trimmed
+            .replace(/^(?:RPT-[A-Z0-9]+|[A-Z]{2,5}\d{2,5})\s+/i, '')
+            .replace(/Time-.*$/i, '')
+            .trim();
+          if (between) eventObj.company = between;
+        }
+        continue;
+      }
+
+      if (/PRICE EVENT LISTING/i.test(trimmed)) {
+        const pageMatch = trimmed.match(PAGE_RE);
+        if (pageMatch) {
+          eventObj.pageCount = Math.max(eventObj.pageCount, Number(pageMatch[1]));
+        } else {
+          eventObj.pageCount = Math.max(eventObj.pageCount, 1);
+        }
+        continue;
+      }
+
+      if (/^Currency Code:/i.test(trimmed)) {
+        const curMatch = trimmed.match(CURRENCY_RE);
+        if (curMatch && !eventObj.currencyCode) {
+          eventObj.currencyCode = curMatch[1].trim();
+        }
+        const pbMatch = trimmed.match(PRICE_BOOK_RE);
+        if (pbMatch && !eventObj.priceBook) {
+          eventObj.priceBook = pbMatch[1].trim();
+        }
+        continue;
+      }
+
+      const storesMatch = line.match(SELECTED_STORES_RE);
+      if (storesMatch) {
+        const tokens = storesMatch[1].trim().split(/\s+/);
+        for (let j = 0; j < tokens.length; j++) {
+          const tok = tokens[j].trim();
+          if (/^\d+$/.test(tok)) {
+            storeSet.add(tok);
+          }
+        }
+        continue;
+      }
+
+      if (/^Event\s+Event Description/i.test(trimmed)) {
+        sawEventHeader = true;
+        continue;
+      }
+
+      if (/^Product\s+Description/i.test(trimmed)) {
+        sawItemHeader = true;
+        continue;
+      }
+
+      if (isHeaderOrBoilerplateLine(line)) {
+        continue;
+      }
+
+      // Try item row first (strict decimal price match prevents confusion with event rows)
+      const itemMatch = line.match(ITEM_ROW_RE);
+      if (itemMatch) {
+        const product = itemMatch[1];
+        const description = itemMatch[2].trim();
+        const baseMlt = Number(itemMatch[3]);
+        const basedOnPrice = parsePrice(itemMatch[4]);
+        const eventMlt = Number(itemMatch[5]);
+        const eventPrice = parsePrice(itemMatch[6]);
+        const upc = itemMatch[7];
+        const priceOnDate = itemMatch[8] || eventObj.startDate || '';
+        const priceOffDate = itemMatch[9] || eventObj.endDate || '';
+        const quantityEnd = (itemMatch[10] || '').trim();
+
+        const { diff, pctChange, changeType } = classifyPriceChange(
+          basedOnPrice,
+          eventPrice,
+          baseMlt,
+          eventMlt
+        );
+
+        eventObj.items.push({
+          itemKey: `${eventObj.eventId || blockIndex}:${product}:${upc}:${eventObj.items.length}`,
+          product,
+          description,
+          baseMlt,
+          basedOnPrice,
+          eventMlt,
+          eventPrice,
+          diff,
+          pctChange,
+          changeType,
+          upc,
+          upcShort: upc.replace(/^0+/, '') || upc,
+          priceOnDate,
+          priceOffDate,
+          quantityEnd,
+        });
+        continue;
+      }
+
+      // Try event metadata row
+      if (!eventObj.eventId || sawEventHeader) {
+        const evMatch = line.match(EVENT_ROW_RE);
+        if (evMatch) {
+          eventObj.eventId = evMatch[1];
+          eventObj.eventDescription = evMatch[2].trim();
+          eventObj.level = evMatch[3].trim().toUpperCase();
+          eventObj.startDate = evMatch[4];
+          eventObj.endDate = evMatch[5];
+          eventObj.isPermanent =
+            evMatch[5] === '99/99/99' || evMatch[5] === '99/99/9999';
+          eventObj.eventReason = (evMatch[6] || '').trim();
+          sawEventHeader = false;
+          continue;
+        }
+      }
+
+      // Diagnostic warning for any unparsed line that starts with a product-like number
+      if (sawItemHeader && /^\d{4,10}\s+/.test(trimmed)) {
+        warnings.push(
+          `[${sourceFileName} · Block ${blockIndex + 1}] Unparsed item line: ${trimmed.slice(0, 90)}`
+        );
+      }
+    }
+
+    eventObj.selectedStores = sortStoreIds(Array.from(storeSet));
+    eventObj.appliesToAllStores =
+      eventObj.selectedStores.length === 0 &&
+      eventObj.level !== '' &&
+      eventObj.level !== 'STORE';
+
+    if (eventObj.pageCount === 0 && (eventObj.eventId || eventObj.items.length > 0)) {
+      eventObj.pageCount = 1;
+    }
+
+    // Re-key items now that eventId is guaranteed finalized
+    for (let k = 0; k < eventObj.items.length; k++) {
+      const it = eventObj.items[k];
+      it.itemKey = `${eventObj.eventId || blockIndex}:${it.product}:${it.upc}:${k}`;
+    }
+
+    return eventObj;
+  }
+
+  function parsePriceEventText(rawText, sourceFileName) {
+    const fileName = sourceFileName || 'report.txt';
+    const normalized = String(rawText || '')
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/\f/g, '\n');
+
+    const lines = normalized.split('\n');
+    const blocks = [];
+    let current = [];
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (END_OF_REPORT_RE.test(line)) {
+        if (current.some((l) => l.trim().length > 0)) {
+          blocks.push(current);
+        }
+        current = [];
+      } else {
+        current.push(line);
+      }
+    }
+
+    if (current.some((l) => l.trim().length > 0)) {
+      blocks.push(current);
+    }
+
+    const events = [];
+    const warnings = [];
+    const allStoresSet = new Set();
+    let totalItems = 0;
+
+    for (let b = 0; b < blocks.length; b++) {
+      const parsed = parseReportBlock(blocks[b], b, fileName, warnings);
+      if (!parsed.eventId && parsed.items.length === 0 && parsed.selectedStores.length === 0) {
+        continue;
+      }
+      events.push(parsed);
+      totalItems += parsed.items.length;
+      for (let s = 0; s < parsed.selectedStores.length; s++) {
+        allStoresSet.add(parsed.selectedStores[s]);
+      }
+    }
+
+    return {
+      sourceFileName: fileName,
+      events,
+      allStores: sortStoreIds(Array.from(allStoresSet)),
+      totalItems,
+      warnings,
+    };
+  }
+
+  function mergeParsedFiles(parsedFiles) {
+    const events = [];
+    const warnings = [];
+    const storeSet = new Set();
+    const sourceFiles = [];
+    let totalItems = 0;
+
+    for (let i = 0; i < parsedFiles.length; i++) {
+      const pf = parsedFiles[i];
+      if (!pf) continue;
+      sourceFiles.push(pf.sourceFileName);
+      for (let e = 0; e < pf.events.length; e++) {
+        events.push(pf.events[e]);
+      }
+      for (let s = 0; s < pf.allStores.length; s++) {
+        storeSet.add(pf.allStores[s]);
+      }
+      for (let w = 0; w < pf.warnings.length; w++) {
+        warnings.push(pf.warnings[w]);
+      }
+      totalItems += pf.totalItems;
+    }
+
+    return {
+      sourceFileName: sourceFiles.join(', '),
+      sourceFiles,
+      events,
+      allStores: sortStoreIds(Array.from(storeSet)),
+      totalItems,
+      warnings,
+    };
+  }
+
+  function filterByStore(parsedResult, rawStoreId) {
+    const storeId = normalizeStoreId(rawStoreId);
+    const matchedEvents = [];
+    let totalItems = 0;
+    let increases = 0;
+    let decreases = 0;
+    let unchanged = 0;
+    let mltChanges = 0;
+    let permanentEvents = 0;
+    let promoEvents = 0;
+
+    if (storeId && parsedResult && Array.isArray(parsedResult.events)) {
+      for (let i = 0; i < parsedResult.events.length; i++) {
+        const ev = parsedResult.events[i];
+        const matches =
+          ev.appliesToAllStores || ev.selectedStores.indexOf(storeId) !== -1;
+
+        if (!matches) continue;
+
+        matchedEvents.push(ev);
+        if (ev.isPermanent) {
+          permanentEvents++;
+        } else {
+          promoEvents++;
+        }
+
+        for (let j = 0; j < ev.items.length; j++) {
+          const item = ev.items[j];
+          totalItems++;
+          if (item.changeType === 'UP') increases++;
+          else if (item.changeType === 'DOWN') decreases++;
+          else if (item.changeType === 'MLT_CHANGE') mltChanges++;
+          else unchanged++;
+        }
+      }
+    }
+
+    return {
+      storeId,
+      isAffected: matchedEvents.length > 0,
+      events: matchedEvents,
+      summary: {
+        eventCount: matchedEvents.length,
+        totalItems,
+        increases,
+        decreases,
+        unchanged,
+        mltChanges,
+        permanentEvents,
+        promoEvents,
+      },
+    };
+  }
+
+  return {
+    parsePriceEventText,
+    mergeParsedFiles,
+    filterByStore,
+    normalizeStoreId,
+    classifyPriceChange,
+  };
+});
+
+  </script>
+  <script>
+/**
+ * RPT-PE01 Price Ledger — Offline UI Controller (Desktop + Mobile Floor + Print)
+ */
+(function () {
+  'use strict';
+
+  const STORAGE_STORE_KEY = 'price_ledger_default_store_id';
+  const STORAGE_CHECKS_PREFIX = 'price_ledger_checks_';
+
+  const ICONS = {
+    up: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/></svg>',
+    down: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 4.5L11.5 11.5M11.5 6v5.5H6"/></svg>',
+    same: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8"/></svg>',
+    mlt: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h10M3 11h10M10 2.5L13 5l-3 2.5"/></svg>',
+  };
+
+  const state = {
+    parsed: null,
+    storeId: '',
+    changeFilter: 'ALL', // ALL | CHANGED | UP | DOWN | SAME
+    searchQuery: '',
+    checkedKeys: {},
+    toastTimer: null,
+    toastActionHandler: null,
+  };
+
+  const els = {};
+
+  function $(id) {
+    return document.getElementById(id);
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatMoney(num) {
+    return Number(num).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+  }
+
+  function renderDeltaBadge(item) {
+    if (item.changeType === 'UP') {
+      return `<span class="badge badge-up">${ICONS.up}+${formatMoney(item.diff)}</span>`;
+    }
+    if (item.changeType === 'DOWN') {
+      return `<span class="badge badge-down">${ICONS.down}${formatMoney(item.diff)}</span>`;
+    }
+    if (item.changeType === 'MLT_CHANGE') {
+      return `<span class="badge badge-promo">${ICONS.mlt}${item.baseMlt}→${item.eventMlt}x</span>`;
+    }
+    return `<span class="badge badge-same">${ICONS.same}Same</span>`;
+  }
+
+  function getChecksStorageKey() {
+    const fileTag = state.parsed ? state.parsed.sourceFileName : 'none';
+    return `${STORAGE_CHECKS_PREFIX}${state.storeId}_${fileTag}`;
+  }
+
+  function loadCheckedState() {
+    try {
+      const raw = localStorage.getItem(getChecksStorageKey());
+      state.checkedKeys = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      state.checkedKeys = {};
+    }
+  }
+
+  function saveCheckedState() {
+    try {
+      localStorage.setItem(getChecksStorageKey(), JSON.stringify(state.checkedKeys));
+    } catch (_) {
+      // Ignore storage quota errors in restricted browsing modes
+    }
+  }
+
+  function showToast(message, actionLabel, onAction) {
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+    els.toastMsg.textContent = message;
+    if (actionLabel && typeof onAction === 'function') {
+      els.toastAction.textContent = actionLabel;
+      els.toastAction.classList.remove('hidden');
+      state.toastActionHandler = onAction;
+    } else {
+      els.toastAction.classList.add('hidden');
+      state.toastActionHandler = null;
+    }
+    els.toast.classList.add('visible');
+    state.toastTimer = setTimeout(hideToast, 4500);
+  }
+
+  function hideToast() {
+    els.toast.classList.remove('visible');
+    state.toastActionHandler = null;
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+      state.toastTimer = null;
+    }
+  }
+
+  function populateStoreDatalist(stores) {
+    if (!els.storeList) return;
+    els.storeList.innerHTML = stores
+      .map((s) => `<option value="${escapeHtml(s)}"></option>`)
+      .join('');
+  }
+
+  function handleParsedData(parsedResult) {
+    state.parsed = parsedResult;
+    populateStoreDatalist(parsedResult.allStores);
+
+    els.dropzoneTitle.textContent = parsedResult.sourceFileName;
+    els.dropzoneSub.textContent = `${parsedResult.events.length} event(s) · ${parsedResult.totalItems} items · ${parsedResult.allStores.length} stores indexed`;
+
+    if (parsedResult.warnings.length > 0) {
+      els.warningBox.classList.remove('hidden');
+      els.warningBox.innerHTML =
+        `<strong>Parser diagnostics (${parsedResult.warnings.length}):</strong><br>` +
+        parsedResult.warnings.map(escapeHtml).join('<br>');
+    } else {
+      els.warningBox.classList.add('hidden');
+      els.warningBox.textContent = '';
+    }
+
+    loadCheckedState();
+    render();
+  }
+
+  function readFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const readers = files.map(
+      (file) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () =>
+            resolve(window.PriceEventParser.parsePriceEventText(reader.result, file.name));
+          reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+          reader.readAsText(file);
+        })
+    );
+
+    Promise.all(readers)
+      .then((results) => {
+        const combined =
+          results.length === 1
+            ? results[0]
+            : window.PriceEventParser.mergeParsedFiles(results);
+        handleParsedData(combined);
+        showToast(`Loaded  price-event file${files.length > 1 ? 's' : ''}`);
+      })
+      .catch((err) => {
+        els.warningBox.classList.remove('hidden');
+        els.warningBox.textContent = err.message || 'Failed to read file.';
+      });
+  }
+
+  function itemMatchesFilters(item) {
+    if (state.changeFilter === 'CHANGED' && item.changeType === 'SAME') return false;
+    if (state.changeFilter === 'UP' && item.changeType !== 'UP') return false;
+    if (state.changeFilter === 'DOWN' && item.changeType !== 'DOWN') return false;
+    if (state.changeFilter === 'SAME' && item.changeType !== 'SAME') return false;
+
+    const q = state.searchQuery.trim().toLowerCase();
+    if (q) {
+      const hay = `${item.product} ${item.description} ${item.upc}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function updatePrintHeader(filtered) {
+    const printedAt = new Date().toLocaleString();
+    const s = filtered.summary;
+
+    els.printStoreBadge.textContent = `STORE ${filtered.storeId || '—'}`;
+    els.printMetaRow.innerHTML = [
+      `<span><strong>Source:</strong> ${escapeHtml(state.parsed ? state.parsed.sourceFileName : '—')}</span>`,
+      `<span><strong>Events:</strong> ${s.eventCount}</span>`,
+      `<span><strong>Items:</strong> ${s.totalItems} (+${s.increases} Up / -${s.decreases} Down / ${s.unchanged} Same)</span>`,
+      `<span><strong>Printed:</strong> ${escapeHtml(printedAt)}</span>`,
+    ].join('');
+  }
+
+  function renderLedgerSummary(filtered, checkedCount) {
+    const s = filtered.summary;
+    const changedTotal = s.increases + s.decreases + s.mltChanges;
+    const pct = s.totalItems > 0 ? Math.round((checkedCount / s.totalItems) * 100) : 0;
+
+    if (changedTotal > 0) {
+      els.summaryFinding.textContent = `Store ${filtered.storeId}: ${changedTotal} shelf-tag price change${changedTotal === 1 ? '' : 's'} across ${s.eventCount} event${s.eventCount === 1 ? '' : 's'}`;
+    } else {
+      els.summaryFinding.textContent = `Store ${filtered.storeId}: ${s.totalItems} item${s.totalItems === 1 ? '' : 's'} listed with no net price changes`;
+    }
+
+    const parts = [];
+    if (s.permanentEvents > 0) parts.push(`${s.permanentEvents} permanent`);
+    if (s.promoEvents > 0) parts.push(`${s.promoEvents} promo`);
+    els.summarySub.textContent = `${parts.join(' · ')} · ${s.increases} increase${s.increases === 1 ? '' : 's'}, ${s.decreases} decrease${s.decreases === 1 ? '' : 's'}, ${s.unchanged} unchanged`;
+
+    els.progressFill.style.width = `${pct}%`;
+    els.progressLabel.textContent = `${checkedCount}/${s.totalItems} verified (${pct}%)`;
+
+    els.metricEvents.textContent = String(s.eventCount);
+    els.metricTotal.textContent = String(s.totalItems);
+    els.metricUp.textContent = String(s.increases);
+    els.metricDown.textContent = String(s.decreases);
+    els.metricSame.textContent = String(s.unchanged);
+
+    // Keep pill counts reconciled with the exact same summary values
+    els.countAll.textContent = String(s.totalItems);
+    els.countChanged.textContent = String(changedTotal);
+    els.countUp.textContent = String(s.increases);
+    els.countDown.textContent = String(s.decreases);
+    els.countSame.textContent = String(s.unchanged);
+  }
+
+  function updateMobileDock(filtered, checkedCount) {
+    if (!filtered || !filtered.isAffected) {
+      if (filtered && filtered.storeId) {
+        els.mobileDock.classList.remove('hidden');
+        els.mobileDockTitle.textContent = `Store ${filtered.storeId} · 0 changes`;
+        els.mobileDockSub.textContent = 'Print confirmation slip if needed';
+        els.mobilePrintBtn.disabled = false;
+      } else {
+        els.mobileDock.classList.add('hidden');
+      }
+      return;
+    }
+
+    const s = filtered.summary;
+    els.mobileDock.classList.remove('hidden');
+    els.mobileDockTitle.textContent = `${checkedCount} / ${s.totalItems} shelf tags checked`;
+    els.mobileDockSub.textContent = `Store ${filtered.storeId} · ${s.increases} up, ${s.decreases} down`;
+    els.mobilePrintBtn.disabled = false;
+  }
+
+  function renderEventTable(visibleItems) {
+    const rowsHtml = visibleItems
+      .map((item) => {
+        const isChecked = Boolean(state.checkedKeys[item.itemKey]);
+        const rowClass =
+          (item.changeType === 'UP'
+            ? 'row-up'
+            : item.changeType === 'DOWN'
+            ? 'row-down'
+            : 'row-same') + (isChecked ? ' row-checked' : '');
+
+        const mltNote = item.eventMlt !== 1 ? ` <small>(${item.eventMlt}x)</small>` : '';
+        const effDates =
+          item.priceOffDate && item.priceOffDate !== '99/99/99'
+            ? `${item.priceOnDate} – ${item.priceOffDate}`
+            : item.priceOnDate;
+
+        return `
+          <tr class="${rowClass}">
+            <td class="col-check">
+              <label class="check-hit">
+                <input type="checkbox" class="item-checkbox" data-key="${escapeHtml(item.itemKey)}" ${isChecked ? 'checked' : ''} aria-label="Mark ${escapeHtml(item.description)} updated">
+                <span class="print-box" aria-hidden="true"></span>
+              </label>
+            </td>
+            <td class="col-code">${escapeHtml(item.product)}</td>
+            <td><span class="item-desc">${escapeHtml(item.description)}</span>${mltNote}</td>
+            <td class="col-code">${escapeHtml(item.upc)}</td>
+            <td class="col-num price-old">${formatMoney(item.basedOnPrice)}</td>
+            <td class="col-num price-new">${formatMoney(item.eventPrice)}</td>
+            <td class="col-num">${renderDeltaBadge(item)}</td>
+            <td class="col-code">${escapeHtml(effDates)}</td>
+          </tr>`;
+      })
+      .join('');
+
+    return `
+      <div class="desktop-table-wrap">
+        <table class="ledger-table">
+          <thead>
+            <tr>
+              <th class="col-check">Done</th>
+              <th>Product</th>
+              <th>Description</th>
+              <th>UPC</th>
+              <th class="col-num">Old</th>
+              <th class="col-num">New</th>
+              <th class="col-num">Change</th>
+              <th>Effective</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderMobileCards(visibleItems) {
+    const cardsHtml = visibleItems
+      .map((item) => {
+        const isChecked = Boolean(state.checkedKeys[item.itemKey]);
+        const cardClass =
+          'tag-card ' +
+          (item.changeType === 'UP'
+            ? 'row-up'
+            : item.changeType === 'DOWN'
+            ? 'row-down'
+            : 'row-same') +
+          (isChecked ? ' row-checked' : '');
+
+        const oldPriceHtml =
+          item.changeType === 'SAME'
+            ? ''
+            : `<span class="tag-old">${formatMoney(item.basedOnPrice)}</span>`;
+
+        return `
+          <div class="${cardClass}">
+            <label class="tag-check-zone">
+              <input type="checkbox" class="item-checkbox" data-key="${escapeHtml(item.itemKey)}" ${isChecked ? 'checked' : ''} aria-label="Mark ${escapeHtml(item.description)} updated">
+            </label>
+            <div class="tag-main">
+              <div class="tag-desc">${escapeHtml(item.description)}</div>
+              <div class="tag-codes">
+                <span>SKU ${escapeHtml(item.product)}</span>
+                <span>UPC ${escapeHtml(item.upcShort)}</span>
+              </div>
+            </div>
+            <div class="tag-pricing">
+              <div class="tag-price-line">
+                ${oldPriceHtml}
+                <span class="tag-new">${formatMoney(item.eventPrice)}</span>
+              </div>
+              ${renderDeltaBadge(item)}
+            </div>
+          </div>`;
+      })
+      .join('');
+
+    return `<div class="mobile-card-list">${cardsHtml}</div>`;
+  }
+
+  function render() {
+    const hasFile = Boolean(state.parsed);
+    const cleanStore = window.PriceEventParser.normalizeStoreId(state.storeId);
+
+    if (!hasFile) {
+      els.ledgerSummary.classList.add('hidden');
+      els.toolbar.classList.add('hidden');
+      els.printBtn.disabled = true;
+      els.printSignoff.classList.add('hidden');
+      updateMobileDock(null, 0);
+      els.resultsArea.innerHTML = `
+        <div class="state-panel">
+          <h2>Load a price-event report to begin</h2>
+          <p>Drop a head-office <code>.txt</code> price event file above (or tap <strong>Load Sample</strong>) and enter your Store ID to isolate your store's shelf-tag updates.</p>
+        </div>`;
+      return;
+    }
+
+    if (!cleanStore) {
+      els.ledgerSummary.classList.add('hidden');
+      els.toolbar.classList.add('hidden');
+      els.printBtn.disabled = true;
+      els.printSignoff.classList.add('hidden');
+      updateMobileDock(null, 0);
+      els.resultsArea.innerHTML = `
+        <div class="state-panel">
+          <h2>Enter your Store ID</h2>
+          <p>${state.parsed.events.length} event(s) and ${state.parsed.allStores.length} stores indexed from <strong>${escapeHtml(state.parsed.sourceFileName)}</strong>. Type your Store ID above (e.g. <code>715</code>, <code>832</code>, or <code>1234</code>).</p>
+        </div>`;
+      return;
+    }
+
+    const filtered = window.PriceEventParser.filterByStore(state.parsed, cleanStore);
+    updatePrintHeader(filtered);
+    els.printBtn.disabled = false;
+
+    if (!filtered.isAffected) {
+      els.ledgerSummary.classList.add('hidden');
+      els.toolbar.classList.add('hidden');
+      els.printSignoff.classList.remove('hidden');
+      updateMobileDock(filtered, 0);
+      els.resultsArea.innerHTML = `
+        <div class="state-panel state-panel-ok">
+          <h2>No price adjustments for Store ${escapeHtml(filtered.storeId)}</h2>
+          <p>Store <strong>${escapeHtml(filtered.storeId)}</strong> does not appear in any <code>SELECTED STORES</code> block across ${state.parsed.events.length} event(s) in <strong>${escapeHtml(state.parsed.sourceFileName)}</strong>. No shelf-tag changes are required.</p>
+        </div>`;
+      return;
+    }
+
+    const checkedCount = filtered.events.reduce((acc, ev) => {
+      return acc + ev.items.filter((it) => Boolean(state.checkedKeys[it.itemKey])).length;
+    }, 0);
+
+    els.ledgerSummary.classList.remove('hidden');
+    els.toolbar.classList.remove('hidden');
+    els.printSignoff.classList.remove('hidden');
+
+    renderLedgerSummary(filtered, checkedCount);
+    updateMobileDock(filtered, checkedCount);
+
+    const blocks = filtered.events.map((ev) => {
+      const visibleItems = ev.items.filter(itemMatchesFilters);
+      if (visibleItems.length === 0) return '';
+
+      const typeBadge = ev.isPermanent
+        ? `<span class="badge badge-perm">Permanent · ${escapeHtml(ev.startDate)}</span>`
+        : `<span class="badge badge-promo">Promo · ${escapeHtml(ev.startDate)} – ${escapeHtml(ev.endDate)}</span>`;
+
+      const scopeBadge = ev.appliesToAllStores
+        ? `<span class="badge badge-promo">All Stores (${escapeHtml(ev.level)})</span>`
+        : '';
+
+      return `
+        <section class="event-section">
+          <div class="event-head">
+            <div class="event-head-main">
+              <span class="event-code">${escapeHtml(ev.eventId || 'N/A')}</span>
+              <span class="event-name">${escapeHtml(ev.eventDescription || 'Price Adjustment')}</span>
+              ${typeBadge}
+              ${scopeBadge}
+            </div>
+            <div class="event-head-meta">
+              <span>${visibleItems.length}${visibleItems.length !== ev.items.length ? ' of ' + ev.items.length : ''} items</span>
+              ${ev.reportDate ? `<span>Report ${escapeHtml(ev.reportDate)}</span>` : ''}
+            </div>
+          </div>
+          ${renderEventTable(visibleItems)}
+          ${renderMobileCards(visibleItems)}
+        </section>`;
+    });
+
+    const html = blocks.filter(Boolean).join('');
+    if (!html) {
+      els.resultsArea.innerHTML = `
+        <div class="state-panel">
+          <h2>No matching items</h2>
+          <p>No items match the current filter or search term. Switch back to <strong>All</strong> or clear the search box.</p>
+        </div>`;
+    } else {
+      els.resultsArea.innerHTML = html;
+    }
+  }
+
+  function handleResetChecks() {
+    const previous = Object.assign({}, state.checkedKeys);
+    if (Object.keys(previous).length === 0) {
+      showToast('No checked items to clear');
+      return;
+    }
+    state.checkedKeys = {};
+    saveCheckedState();
+    render();
+    showToast('Cleared shelf-tag checks', 'Undo', () => {
+      state.checkedKeys = previous;
+      saveCheckedState();
+      hideToast();
+      render();
+    });
+  }
+
+  function init() {
+    els.dropzone = $('dropzone');
+    els.dropzoneTitle = $('dropzoneTitle');
+    els.dropzoneSub = $('dropzoneSub');
+    els.fileInput = $('fileInput');
+    els.storeInput = $('storeInput');
+    els.storeList = $('storeList');
+    els.sampleSelect = $('sampleSelect');
+    els.printBtn = $('printBtn');
+    els.mobilePrintBtn = $('mobilePrintBtn');
+    els.resetChecksBtn = $('resetChecksBtn');
+    els.warningBox = $('warningBox');
+    els.ledgerSummary = $('ledgerSummary');
+    els.summaryFinding = $('summaryFinding');
+    els.summarySub = $('summarySub');
+    els.progressFill = $('progressFill');
+    els.progressLabel = $('progressLabel');
+    els.metricEvents = $('metricEvents');
+    els.metricTotal = $('metricTotal');
+    els.metricUp = $('metricUp');
+    els.metricDown = $('metricDown');
+    els.metricSame = $('metricSame');
+    els.countAll = $('countAll');
+    els.countChanged = $('countChanged');
+    els.countUp = $('countUp');
+    els.countDown = $('countDown');
+    els.countSame = $('countSame');
+    els.toolbar = $('toolbar');
+    els.searchInput = $('searchInput');
+    els.resultsArea = $('resultsArea');
+    els.printStoreBadge = $('printStoreBadge');
+    els.printMetaRow = $('printMetaRow');
+    els.printSignoff = $('printSignoff');
+    els.mobileDock = $('mobileDock');
+    els.mobileDockTitle = $('mobileDockTitle');
+    els.mobileDockSub = $('mobileDockSub');
+    els.toast = $('toast');
+    els.toastMsg = $('toastMsg');
+    els.toastAction = $('toastAction');
+
+    try {
+      const savedStore = localStorage.getItem(STORAGE_STORE_KEY);
+      if (savedStore) {
+        state.storeId = savedStore;
+        els.storeInput.value = savedStore;
+      }
+    } catch (_) {
+      // Ignore
+    }
+
+    // File upload interactions
+    els.dropzone.addEventListener('click', () => els.fileInput.click());
+    els.dropzone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        els.fileInput.click();
+      }
+    });
+    els.fileInput.addEventListener('change', (e) => {
+      readFiles(e.target.files);
+      e.target.value = '';
+    });
+    els.dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.add('dragover');
+    });
+    els.dropzone.addEventListener('dragleave', () => {
+      els.dropzone.classList.remove('dragover');
+    });
+    els.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove('dragover');
+      readFiles(e.dataTransfer.files);
+    });
+
+    // Store ID input
+    els.storeInput.addEventListener('input', (e) => {
+      state.storeId = e.target.value;
+      try {
+        localStorage.setItem(STORAGE_STORE_KEY, state.storeId.trim());
+      } catch (_) {
+        // Ignore
+      }
+      loadCheckedState();
+      render();
+    });
+
+    // Filter pills
+    document.querySelectorAll('[data-filter]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-filter]').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        state.changeFilter = btn.getAttribute('data-filter') || 'ALL';
+        render();
+      });
+    });
+
+    // Search
+    els.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      render();
+    });
+
+    // Checklist toggles (delegated across desktop table + mobile cards)
+    els.resultsArea.addEventListener('change', (e) => {
+      if (e.target && e.target.classList.contains('item-checkbox')) {
+        const key = e.target.getAttribute('data-key');
+        if (key) {
+          if (e.target.checked) {
+            state.checkedKeys[key] = true;
+          } else {
+            delete state.checkedKeys[key];
+          }
+          saveCheckedState();
+          render();
+        }
+      }
+    });
+
+    els.resetChecksBtn.addEventListener('click', handleResetChecks);
+    els.toastAction.addEventListener('click', () => {
+      if (typeof state.toastActionHandler === 'function') {
+        state.toastActionHandler();
+      }
+    });
+
+    const triggerPrint = () => window.print();
+    els.printBtn.addEventListener('click', triggerPrint);
+    els.mobilePrintBtn.addEventListener('click', triggerPrint);
+
+    els.sampleSelect.addEventListener('change', (e) => {
+      const key = e.target.value;
+      if (!key || !window.__PRICE_EVENT_SAMPLES__ || !window.__PRICE_EVENT_SAMPLES__[key]) return;
+      const sample = window.__PRICE_EVENT_SAMPLES__[key];
+      const parsed = window.PriceEventParser.parsePriceEventText(sample.text, sample.fileName);
+      if (!state.storeId) {
+        state.storeId = '715';
+        els.storeInput.value = '715';
+      }
+      handleParsedData(parsed);
+      showToast(`Loaded ${sample.label}`);
+      e.target.value = '';
+    });
+
+    render();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+RPT-PE01                                  ACC Supermarket                         Time- 17:39:53     Date:  9/10/26
+                                      PRICE EVENT LISTING                                            Page      1
+Currency Code: PHP Philippine Pesos     Price Book: RET Retail
+SELECTED STORES:   715   716   717   718   721   745   755   757   770   778   783   784   785   796   798   799   800   806   809
+SELECTED STORES:   817   832   833   834   852   868   870   872   876   878   880   887   889   891 11201 11203 11205 11207 11209
+SELECTED STORES: 11211 11213 11215 11217 11222 11226 11228 11891 12101 12111 12114 12116 12117 12120 12122 12124 12126 12894 12896
+SELECTED STORES: 12898 13001 13017 13021 13024 13027 13029 13031 13033 13035 13101 13102 13890 13892 13894 14001 14003 14004 14005
+SELECTED STORES: 14006 14008 14009 15001 15003 15005 15007 15008 15009
+  Event  Event Description                 Level  Start Date  End Date  Event Reason
+992601   REGULAR F&V PRICE UPDATE         STORE    9/11/26   99/99/99        PRICE ADJUSTMENT
+                                                   ------- Price -------                           Price     Price    Quantity
+ Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End
+ 3428795       Bambi Kimchi Cabbage        1       185.000    1    185.000 000004809010209719    9/11/26   99/99/99
+ 4073772       Garlic/kg                   1       145.000    1    140.000 000000000000000205    9/11/26   99/99/99
+ 4081094       Granny Smith Apple #        1        50.000    1     50.000 000002800040810946    9/11/26   99/99/99
+ 4085371       Watermelon Yellow/kg        1        59.000    1     69.000 000000000000000386    9/11/26   99/99/99
+ 4095569       Banana Lacatan/kg           1        99.000    1     89.000 000000000000000758    9/11/26   99/99/99
+ 4095571       Banana Saba/kg              1        60.000    1     59.000 000000000000000760    9/11/26   99/99/99
+ 4095577       Mango/kg                    1       249.000    1    249.000 000000000000000765    9/11/26   99/99/99
+ 4095578       Papaya Solo/kg              1        80.000    1     79.000 000000000000000770    9/11/26   99/99/99
+ 4095579       Papaya Red Lady/kg          1        69.000    1     59.000 000000000000000772    9/11/26   99/99/99
+ 4095581       Calamansi/kg                1        99.000    1     79.000 000000000000000782    9/11/26   99/99/99
+ 4095591       Red Delicious Apple#        1        40.000    1     45.000 000002800040955913    9/11/26   99/99/99
+ 4095619       Banana Latundan/kg          1        65.000    1     79.000 000000000000000826    9/11/26   99/99/99
+ 4095620       Guyabano/kg                 1        99.000    1    109.000 000000000000000827    9/11/26   99/99/99
+ 4095630       Lanzones/kg                 1        85.000    1    120.000 000000000000000838    9/11/26   99/99/99
+RPT-PE01                                  ACC Supermarket                         Time- 17:39:53     Date:  9/10/26
+                                      PRICE EVENT LISTING                                            Page      2
+Currency Code: PHP Philippine Pesos     Price Book: RET Retail
+ Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End
+ 4101999       Native Pechay/kg            1       120.000    1    120.000 000000000000000957    9/11/26   99/99/99
+ 4102004       Okra/kg                     1        99.000    1     99.000 000000000000000985    9/11/26   99/99/99
+ 4102005       Ampalaya/kg                 1       129.000    1    120.000 000000000000000965    9/11/26   99/99/99
+                                         *** END OF REPORT ***
+RPT-PE01                                  ACC Supermarket                         Time- 18:05:42     Date: 10/08/26
+                                      PRICE EVENT LISTING                                            Page      1
+Currency Code: PHP                      Price Book: RET
+SELECTED STORES:   137   140   239   240   257   285   295   327   340   343   372   387   417   457   460
+SELECTED STORES:   485   487   494   517   549   557   575   585   595   612   650   657   665   670   685
+SELECTED STORES:   715   716   717   718   721   745   755   757   800   806   809   817   832   833   834
+SELECTED STORES:   876   878   880   887   889   891 11203 11205 11207 11209 11211 11213 11215 11217 11226
+SELECTED STORES: 12124 12894 12896 12898 13021 13024 13029 13031 13035 13890 13892 13894 14001 15001
+  Event  Event Description                 Level  Start Date  End Date  Event Reason
+994043   WEEKEND PROMO SPECIALS         STORE   10/09/26   10/11/26        PRICE ADJUSTMENT
+                                                   ------- Price -------                           Price     Price    Quantity
+ Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End
+ 4095581       Calamansi/kg                1        79.000    1     39.000 000000000000000782   10/09/26   10/11/26
+ 4102006       Squash-Suprema/kg           1        49.000    1     39.000 000000000000001303   10/09/26   10/11/26
+ 4102008       Eggplant/kg                 1       120.000    1     99.000 000000000000000964   10/09/26   10/11/26
+ 4102095       Red Onion Med/kg            1       120.000    1     99.000 000000000000001393   10/09/26   10/11/26
+ 4128813       Cucumber/kg                 1        59.000    1     39.000 000000000000001784   10/09/26   10/11/26
+ 4185920       Lettuce Hydroponic/c        1        49.000    1     39.000 000002800041859203   10/09/26   10/11/26
+ 4452124       Crimson Grapes Sdles        1       120.000    1     99.000 000002800044521244   10/09/26   10/11/26
+                                         *** END OF REPORT ***
+RPT-PE01                                  ACC Supermarket                         Time- 18:05:56     Date: 10/08/26
+                                      PRICE EVENT LISTING                                            Page      1
+Currency Code: PHP                      Price Book: RET
+SELECTED STORES:   285   372   387   457   465   475   479   485   549   657   685   714
+SELECTED STORES:   832   852   868   870   880 11207 11209 11211 11213 11215 11217 11226
+  Event  Event Description                 Level  Start Date  End Date  Event Reason
+993589   WEEKEND PROMO SPECIALS         STORE   10/09/26   10/11/26        PRICE ADJUSTMENT
+                                                   ------- Price -------                           Price     Price    Quantity
+ Product       Description                Mlt     Based On   Mlt     Event               UPC     On Date   Off Date     End
+ 3020104       CDO Reg Cooked Ham 2        1       115.000    1    109.000 000004800245012345   10/09/26   10/11/26
+ 3048183       Dari Creme Buttermil        1        62.000    1     56.000 000004805358012345   10/09/26   10/11/26
+ 3056804       PF Honeycured Bacon         1       187.000    1    169.000 000004808887012345   10/09/26   10/11/26
+ 3102031       Greatbuys Washed Sug        1        40.000    1     35.000 000000000002012345   10/09/26   10/11/26
+ 3875824       Peacock Prem. Rice 5        1       315.500    1    295.000 000002800038758241   10/09/26   10/11/26
+                                         *** END OF REPORT ***
